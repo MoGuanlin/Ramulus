@@ -1,0 +1,1 @@
+Whenever a new credible upper bound below the incumbent exponent is proved, immediately lower the accepted $U$ and record the result as `CREDIBLE`; whenever a credible lower bound above $L$ is proved, raise $L$. Neither is closure unless it meets one of the two statements of Section 1.

@@ -1,0 +1,1 @@
+a restricted class of objects, a single lemma, or one case decomposition

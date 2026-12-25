@@ -1,0 +1,1 @@
+`LOWER` (lower bounds, hardness, reductions from hard problems), `UPPER` (algorithms, data structures, subroutines), or `SHARED` (structural lemmas, problem reformulations)

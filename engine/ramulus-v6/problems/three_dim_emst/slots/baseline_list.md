@@ -1,0 +1,7 @@
+The baseline holds three papers. Each is present only as a Markdown transcription with its figure images; that Markdown is the authoritative text and the only copy of the paper in the workspace.
+
+- `references/baseline/AGARWAL_EDELSBRUNNER_SCHWARZKOPF_WELZL_1991_Euclidean_MST_Bichromatic_Closest_Pairs/`: the EMST-to-BCP reduction, the three-dimensional BCP bound, and the resulting $O(N^{4/3}\log^{4/3}N)$ randomized expected-time EMST bound of Agarwal, Edelsbrunner, Schwarzkopf, and Welzl (1991).
+- `references/baseline/CHAN_ZHENG_2022_Hopcroft_Problem_LogStar_Shaving/`: Chan and Zheng's $O(n^{2d/(d+1)})$ point-above-hyperplane counting in constant dimension $d$, their $O(n^{4/3})$ expected-time bichromatic-closest-pair and EMST bounds in three and four dimensions, and their conditional lower bound relating Hopcroft's problem in $\mathbb{R}^5$ to three-dimensional affine degeneracy testing.
+- `references/baseline/ERICKSON_1996_New_Lower_Bounds_for_Hopcrofts_Problem/`: Erickson's worst-case $\Omega(n\log m+n^{5/6}m^{1/2}+n^{1/2}m^{5/6}+m\log n)$ lower bound for partitioning algorithms in dimension $d\ge3$, together with his restricted-decision-tree and semigroup-model bounds.
+
+These give the starting upper bound $U=4/3$, the $O(n^{4/3})$ expected time of the two EMST algorithms, and the starting lower bound $L=1$, the trivial $\Omega(n)$ output size. The best available lower bounds hold only in restricted models, so they do not raise $L$.

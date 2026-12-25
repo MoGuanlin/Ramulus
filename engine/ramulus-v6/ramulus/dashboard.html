@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ramulus Campaign</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2v12M4 7c4 0 8-1 8-5M4 11c3 0 5 1 5 3' fill='none' stroke='%232a78d6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f3ef; --surface: #fcfcfb; --raised: #ffffff;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d67;
+  --line: #e6e5df; --line-strong: #c3c2b7; --border: rgba(11, 11, 11, 0.10); --rule: #bdbcb1;
+  --hover: rgba(11, 11, 11, 0.035);
+  --accent: #2a78d6; --accent-ink: #1c5cab; --accent-wash: rgba(42, 120, 214, 0.08); --track: #cde2fb;
+  --good: #0ca30c; --good-ink: #006300; --warn: #e09a00; --warn-ink: #7a5000; --crit: #d03b3b; --crit-ink: #b42d2d;
+  --good-wash: rgba(12, 163, 12, 0.08); --warn-wash: rgba(224, 154, 0, 0.11); --crit-wash: rgba(208, 59, 59, 0.08);
+  --code-bg: rgba(11, 11, 11, 0.05);
+  --shadow: 0 1px 2px rgba(11, 11, 11, 0.04);
+  --shadow-hi: 0 1px 2px rgba(11, 11, 11, 0.05), 0 10px 28px -14px rgba(11, 11, 11, 0.16);
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --raised: #222220;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8e8c86;
+    --line: #2c2c2a; --line-strong: #4a4a46; --border: rgba(255, 255, 255, 0.10); --rule: #55554f;
+    --hover: rgba(255, 255, 255, 0.045);
+    --accent: #3987e5; --accent-ink: #86b6ef; --accent-wash: rgba(57, 135, 229, 0.13); --track: #1f3a5c;
+    --good: #2fb52f; --good-ink: #3cc23c; --warn: #fab219; --warn-ink: #fab219; --crit: #e05555; --crit-ink: #e66767;
+    --good-wash: rgba(47, 181, 47, 0.13); --warn-wash: rgba(250, 178, 25, 0.12); --crit-wash: rgba(224, 85, 85, 0.14);
+    --code-bg: rgba(255, 255, 255, 0.07);
+    --shadow: none; --shadow-hi: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --raised: #222220;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8e8c86;
+  --line: #2c2c2a; --line-strong: #4a4a46; --border: rgba(255, 255, 255, 0.10); --rule: #55554f;
+  --hover: rgba(255, 255, 255, 0.045);
+  --accent: #3987e5; --accent-ink: #86b6ef; --accent-wash: rgba(57, 135, 229, 0.13); --track: #1f3a5c;
+  --good: #2fb52f; --good-ink: #3cc23c; --warn: #fab219; --warn-ink: #fab219; --crit: #e05555; --crit-ink: #e66767;
+  --good-wash: rgba(47, 181, 47, 0.13); --warn-wash: rgba(250, 178, 25, 0.12); --crit-wash: rgba(224, 85, 85, 0.14);
+  --code-bg: rgba(255, 255, 255, 0.07);
+  --shadow: none; --shadow-hi: none;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+main { max-width: 1320px; margin: 0 auto; padding: 26px 20px 56px; display: flex; flex-direction: column; gap: 24px; }
+button { font: inherit; color: inherit; }
+code, .mono { font-family: var(--mono); font-size: 12.5px; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--muted); }
+h1, h2, h3 { margin: 0; }
+
+.top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; }
+.top-main { flex: 1 1 520px; min-width: 0; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.eyebrow .mono { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); }
+h1 { font-size: 27px; line-height: 1.25; font-weight: 700; margin-top: 6px; text-wrap: balance; letter-spacing: -0.02em; }
+.status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; }
+.top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.live { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.live .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.live.is-down .pulse { background: var(--crit); }
+@media (prefers-reduced-motion: no-preference) {
+  .live:not(.is-down) .pulse { animation: pulse 2.4s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(12, 163, 12, 0.45); } 70%, 100% { box-shadow: 0 0 0 6px rgba(12, 163, 12, 0); } }
+}
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); font-size: 13px; cursor: pointer; }
+.btn:hover { background: var(--raised); border-color: var(--line-strong); }
+.btn-quiet { border-color: transparent; background: none; color: var(--accent-ink); padding: 4px 8px; font-size: 12.5px; }
+.btn-quiet:hover { background: var(--accent-wash); border-color: transparent; }
+.btn-ghost { border-color: transparent; background: none; color: var(--ink-2); }
+.btn-ghost:hover { background: var(--hover); border-color: transparent; color: var(--ink); }
+.btn:focus-visible, .link:focus-visible, .seg-btn:focus-visible, summary:focus-visible, .trow:focus-visible, .ntoggle:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; }
+.trow:focus-visible { outline-offset: -2px; }
+.link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-ink); font-family: var(--mono); font-size: 12.5px; }
+.link:hover { text-decoration: underline; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 6px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; line-height: 18px; }
+.badge svg, .lbl svg { flex: none; }
+.state-badge { font-size: 13px; padding: 3px 11px 3px 8px; line-height: 20px; font-weight: 600; }
+.state-badge.accent { border-color: transparent; background: var(--accent-wash); color: var(--accent-ink); }
+.state-badge.warn { border-color: transparent; background: var(--warn-wash); color: var(--warn-ink); }
+.state-badge.good { border-color: transparent; background: var(--good-wash); color: var(--good-ink); }
+.open-badge { border-color: transparent; background: var(--accent-wash); color: var(--accent-ink); font-weight: 600; }
+.lbl { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lbl.hot { color: var(--ink); font-weight: 550; }
+.i-accent { color: var(--accent); } .i-good { color: var(--good); } .i-warn { color: var(--warn); } .i-crit { color: var(--crit); } .i-muted { color: var(--muted); }
+
+#banners { display: grid; gap: 10px; }
+#banners:empty { display: none; }
+.banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--accent-wash); box-shadow: inset 3px 0 0 var(--accent); }
+.banner.good { background: var(--good-wash); box-shadow: inset 3px 0 0 var(--good); }
+.banner.warn { background: var(--warn-wash); box-shadow: inset 3px 0 0 var(--warn); }
+.banner svg { margin-top: 2px; flex: none; }
+.banner b { font-weight: 600; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); background: var(--raised); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: var(--shadow-hi); }
+.bounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); overflow: hidden; min-width: 0; }
+.bound { display: flex; flex-direction: column; gap: 6px; padding: 20px 24px 18px; min-width: 0; box-shadow: -1px 0 0 var(--line), 0 -1px 0 var(--line); }
+.kicker { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.kicker b { color: var(--ink); }
+.bound-value { margin: 2px 0; font-size: 46px; line-height: 1.05; font-weight: 680; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bound-text { max-width: 48ch; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.bound-src { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 12px; color: var(--ink-2); min-width: 0; }
+.bound-src .mono { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.capacity { display: grid; align-content: start; gap: 20px; padding: 20px 24px; border-left: 1px solid var(--line); min-width: 0; }
+.stat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.stat-label { font-size: 13px; color: var(--ink-2); }
+.stat-value { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat-value small { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.stat-sub { font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.meter { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin: 8px 0 6px; }
+.meter > span { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.meter.full > span { background: var(--warn); }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .capacity { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px 28px; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 560px) { .bound-value { font-size: 38px; } .bound, .capacity { padding: 16px 18px; } }
+
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 760px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-width: 0; box-shadow: var(--shadow); }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.card-head h2 { font-size: 15px; font-weight: 650; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.stack { display: grid; gap: 12px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.count { font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+.empty { padding: 18px 16px; color: var(--ink-2); font-size: 13px; }
+
+.seg-ctl { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--code-bg); }
+.seg-btn { border: 0; background: none; padding: 3px 10px; border-radius: 6px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+.seg-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--border); font-weight: 500; }
+
+.tree { list-style: none; margin: 0; padding: 0; }
+.tgrid { display: grid; grid-template-columns: minmax(0, 1fr) 84px 118px 128px 116px; column-gap: 14px; padding: 0 16px; }
+.thead { position: sticky; top: 0; z-index: 2; background: var(--surface); font-size: 12px; color: var(--ink-2);
+  padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.trow { border-bottom: 1px solid var(--line); cursor: pointer; }
+.trow:last-child { border-bottom: 0; }
+.trow:hover { background: var(--hover); }
+.trow.is-open { box-shadow: inset 3px 0 0 var(--accent); }
+.trow.dim .ncontent, .trow.dim .tcell { opacity: 0.55; }
+.tcell { align-self: start; padding-top: 10px; font-size: 13px; line-height: 20px; min-width: 0; color: var(--ink-2); }
+.ncell { display: flex; align-items: stretch; min-width: 0; }
+.rail { flex: none; position: relative; width: min(18px, calc(40% / var(--levels, 1))); }
+.rail.pipe::before, .rail.tee::before { content: ""; position: absolute; left: 9.5px; top: 0; bottom: -1px; border-left: 1px solid var(--rule); }
+.rail.elbow::before { content: ""; position: absolute; left: 9.5px; top: 0; height: 20px; border-left: 1px solid var(--rule); }
+.rail.tee::after, .rail.elbow::after { content: ""; position: absolute; left: 10px; width: 100%; top: 20px; border-top: 1px solid var(--rule); }
+.knot { flex: none; position: relative; width: 20px; }
+.knot.up::before { content: ""; position: absolute; left: 9.5px; top: 0; height: 15px; border-left: 1px solid var(--rule); }
+.knot.down::after { content: ""; position: absolute; left: 9.5px; top: 25px; bottom: -1px; border-left: 1px solid var(--rule); }
+.dot { position: absolute; left: 5px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 3px var(--surface); }
+.dot.root { border-radius: 3px; background: var(--ink-2); }
+.dot.open { background: var(--accent); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent-wash); }
+.dot.closed { background: var(--surface); border: 1.5px solid var(--muted); }
+.ncontent { flex: 1 1 auto; min-width: 0; padding: 10px 0 10px 4px; }
+.nline { line-height: 20px; }
+.nid { margin-right: 10px; font-family: var(--mono); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.nroute { font-weight: 500; overflow-wrap: anywhere; }
+.trow.is-open .nroute { font-weight: 650; }
+.ntoggle { display: inline-flex; vertical-align: 1px; align-items: center; gap: 3px; margin-left: 8px; padding: 0 7px 0 4px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); font-size: 11.5px; font-weight: 500; line-height: 16px;
+  font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+.ntoggle:hover { color: var(--ink); border-color: var(--line-strong); }
+.ntoggle[aria-expanded="false"] { color: var(--accent-ink); background: var(--accent-wash); border-color: transparent; }
+.nnext { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; display: flex; gap: 6px; align-items: baseline; }
+.nnext svg { flex: none; align-self: center; }
+.mline { display: none; margin-top: 5px; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+@media (max-width: 880px) {
+  .tgrid { grid-template-columns: minmax(0, 1fr); padding: 0 12px; }
+  .thead .tcol, .trow .tcell { display: none; }
+  .mline { display: flex; }
+}
+
+.list { list-style: none; margin: 0; padding: 0; }
+.item { padding: 11px 16px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 2px 10px; }
+.item:last-child { border-bottom: 0; }
+.item > svg { margin-top: 3px; }
+.item-title { font-size: 13.5px; font-weight: 550; overflow-wrap: anywhere; }
+.item-text { font-size: 13.5px; overflow-wrap: anywhere; }
+.item-meta { grid-column: 2; font-size: 12.5px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; min-width: 0; }
+.item-meta .mono { font-size: 12px; overflow-wrap: anywhere; }
+.item.attention { background: var(--warn-wash); }
+.item.attention .item-text { font-weight: 550; }
+.item.quiet .item-text { color: var(--ink-2); }
+.item-meta .warn { color: var(--warn-ink); font-weight: 550; }
+.item-meta .crit { color: var(--crit-ink); font-weight: 550; }
+
+.act { list-style: none; margin: 0; padding: 0; }
+.act > li { border-bottom: 1px solid var(--line); }
+.act > li:last-child { border-bottom: 0; }
+.act details > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 64px 210px minmax(0, 1fr) auto; gap: 2px 14px;
+  padding: 7px 16px; align-items: baseline; }
+.act details > summary::-webkit-details-marker { display: none; }
+.act details > summary:hover { background: var(--hover); }
+.act .when { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.act .what { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; min-width: 0; }
+.act .what svg { flex: none; }
+.act .actor { grid-column: 4; grid-row: 1; max-width: 240px; text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.act .facts { grid-column: 3; grid-row: 1; font-size: 12.5px; color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
+.act .facts span { overflow-wrap: anywhere; }
+.act .facts b { font-weight: 500; color: var(--ink); }
+.act pre { margin: 0 16px 10px; padding: 10px 12px; background: var(--code-bg); border-radius: 8px; font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.day { padding: 6px 16px; font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--page); border-bottom: 1px solid var(--line); }
+@media (max-width: 720px) {
+  .act details > summary { grid-template-columns: 58px minmax(0, 1fr); padding: 8px 12px; }
+  .act .facts, .act .actor { grid-column: 2; grid-row: auto; }
+  .act .actor { max-width: none; text-align: left; }
+}
+.more { display: flex; justify-content: center; padding: 10px; border-top: 1px solid var(--line); }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; font-weight: 500; font-size: 12px; color: var(--ink-2); padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.num, .tab { font-variant-numeric: tabular-nums; white-space: nowrap; }
+details.card > summary { list-style: none; cursor: pointer; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card[open] > summary { border-bottom: 1px solid var(--line); }
+details.card:not([open]) > summary { border-bottom: 0; }
+.chev { transition: transform 0.15s; }
+details[open] > summary .chev { transform: rotate(90deg); }
+
+dialog { width: min(880px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+.dlg { display: flex; flex-direction: column; max-height: calc(100vh - 50px); }
+.dlg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.dlg-head h2 { font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+.dlg-body { overflow: auto; padding: 16px 18px 22px; }
+.facts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, calc(50% - 9px)), 1fr)); gap: 10px 18px; margin: 0 0 16px; }
+.facts-grid dt { font-size: 12px; color: var(--ink-2); }
+.facts-grid dd { margin: 2px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.facts-grid .wide { grid-column: 1 / -1; }
+.facts-grid ul { margin: 2px 0 0; padding-left: 18px; }
+.md { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.md h1, .md h2, .md h3, .md h4 { font-size: 15px; font-weight: 650; margin: 18px 0 6px; }
+.md h1 { font-size: 18px; }
+.md > :first-child { margin-top: 0; }
+.md p { margin: 0 0 10px; }
+.md ul, .md ol { margin: 0 0 10px; padding-left: 22px; }
+.md pre { background: var(--code-bg); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font: 12px/1.5 var(--mono); }
+.md pre code { background: none; padding: 0; }
+.md blockquote { margin: 0 0 10px; padding-left: 12px; border-left: 3px solid var(--line-strong); color: var(--ink-2); }
+.md table { margin-bottom: 12px; overflow-wrap: break-word; }
+.md td:has(> code) { min-width: 12rem; }
+.loading { opacity: 0.6; transition: opacity 0.2s; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main id="app">
+  <header class="top">
+    <div class="top-main">
+      <div class="eyebrow">Ramulus campaign <span id="pack" class="mono"></span></div>
+      <h1 id="title">Loading…</h1>
+      <div class="status-line">
+        <span id="state"></span>
+        <span class="live" id="live" aria-live="polite"><span class="pulse"></span><span id="live-text">Connecting…</span></span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="report-btn" type="button">Campaign report</button>
+      <button class="btn btn-ghost" id="theme-btn" type="button" title="Colour theme">Theme: auto</button>
+    </div>
+  </header>
+  <div id="banners"></div>
+  <section class="hero" aria-label="Headline figures">
+    <div class="bounds" id="bounds"></div>
+    <div class="capacity" id="capacity"></div>
+  </section>
+  <div class="duo">
+    <section class="card" aria-labelledby="next-h">
+      <div class="card-head"><h2 id="next-h">Next actions <span class="count" id="next-count"></span></h2></div>
+      <div id="actions"></div>
+    </section>
+    <section class="card" aria-labelledby="work-h">
+      <div class="card-head"><h2 id="work-h">Running and queued <span class="count" id="work-count"></span></h2></div>
+      <div id="work"></div>
+    </section>
+  </div>
+  <section class="card" aria-labelledby="tree-h">
+    <div class="card-head">
+      <h2 id="tree-h">Exploration tree <span class="count" id="tree-count"></span></h2>
+      <div class="tools">
+        <button class="btn btn-quiet" id="expand-all" type="button" hidden>Expand all</button>
+        <div class="seg-ctl" role="group" aria-label="Which nodes to show">
+          <button class="seg-btn" type="button" data-filter="all" aria-pressed="true">All nodes</button>
+          <button class="seg-btn" type="button" data-filter="open" aria-pressed="false">Open frontier</button>
+        </div>
+      </div>
+    </div>
+    <div id="tree"></div>
+  </section>
+  <div class="stack">
+    <section class="card" aria-labelledby="act-h">
+      <div class="card-head">
+        <h2 id="act-h">Activity <span class="count" id="act-count"></span></h2>
+        <div class="seg-ctl" role="group" aria-label="Which events to show">
+          <button class="seg-btn" type="button" data-events="key" aria-pressed="true">Key events</button>
+          <button class="seg-btn" type="button" data-events="all" aria-pressed="false">All events</button>
+        </div>
+      </div>
+      <div id="activity"></div>
+    </section>
+    <details class="card" id="jobs-card">
+      <summary class="card-head"><h2><svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>All jobs <span class="count" id="jobs-count"></span></h2></summary>
+      <div id="jobs"></div>
+    </details>
+  </div>
+</main>
+
+<dialog id="detail" aria-labelledby="dlg-title">
+  <div class="dlg">
+    <div class="dlg-head">
+      <div><div class="eyebrow" id="dlg-eyebrow"></div><h2 id="dlg-title"></h2></div>
+      <button class="btn" type="button" id="dlg-close">Close</button>
+    </div>
+    <div class="dlg-body" id="dlg-body"></div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "style") el.style.cssText = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+const ICONS = {
+  dot: [["circle", {cx: 8, cy: 8, r: 4, fill: "currentColor"}]],
+  ring: [["circle", {cx: 8, cy: 8, r: 4, fill: "none", stroke: "currentColor", "stroke-width": 1.8}]],
+  check: [["path", {d: "M3.5 8.5l3 3 6-7", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round"}]],
+  cross: [["path", {d: "M4.5 4.5l7 7M11.5 4.5l-7 7", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round"}]],
+  play: [["path", {d: "M5 3.5v9l7.5-4.5z", fill: "currentColor"}]],
+  pause: [["path", {d: "M5 3.5v9M11 3.5v9", fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round"}]],
+  clock: [["circle", {cx: 8, cy: 8, r: 5.5, fill: "none", stroke: "currentColor", "stroke-width": 1.6}], ["path", {d: "M8 5v3.2l2 1.3", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round"}]],
+  alert: [["path", {d: "M8 2.2l6.2 11H1.8z", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linejoin": "round"}], ["path", {d: "M8 6.5v3", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round"}], ["circle", {cx: 8, cy: 11.4, r: 0.9, fill: "currentColor"}]],
+  arrow: [["path", {d: "M3 8h9M8.5 4.5L12 8l-3.5 3.5", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round"}]],
+  flag: [["path", {d: "M4 14V2.5M4 3h7.5l-1.8 2.8L11.5 8.5H4", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round"}]],
+  pencil: [["path", {d: "M3 13l.8-3.2L10.5 3l2.5 2.5-6.8 6.7z", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linejoin": "round"}]],
+  expand: [["path", {d: "M4.5 2.5v5.5a3 3 0 0 0 3 3h5M10 8.5l2.5 2.5-2.5 2.5", fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round"}]],
+  backtrack: [["path", {d: "M6 3.5L3 6.5l3 3M3 6.5h6.5a3.5 3.5 0 0 1 0 7H7", fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round"}]],
+  stop: [["rect", {x: 4, y: 4, width: 8, height: 8, rx: 1.5, fill: "none", stroke: "currentColor", "stroke-width": 1.7}]],
+  down: [["path", {d: "M4 6l4 4 4-4", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round"}]],
+  right: [["path", {d: "M6 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round"}]],
+};
+function icon(name, tone, size = 14) {
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("width", size); svg.setAttribute("height", size); svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  if (tone) svg.setAttribute("class", "i-" + tone);
+  for (const [tag, attrs] of ICONS[name] || ICONS.dot) {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.append(el);
+  }
+  return svg;
+}
+const badge = (iconName, tone, label, cls) => h("span", {class: "badge" + (cls ? " " + cls : "")}, icon(iconName, tone, 12), label);
+const lbl = (iconName, tone, label, cls) => h("span", {class: "lbl" + (cls ? " " + cls : "")}, icon(iconName, tone, 12), label);
+const words = s => String(s ?? "").replace(/_/g, " ").toLowerCase();
+const cap = s => { s = String(s ?? ""); return s.charAt(0).toUpperCase() + s.slice(1); };
+const isNode = s => /^N\d{4}$/.test(String(s));
+const pad = n => String(n).padStart(2, "0");
+function breakable(text) {
+  const out = [];
+  let buf = "";
+  for (const ch of String(text ?? "")) {
+    buf += ch;
+    if (ch === "_" || ch === "/") { out.push(buf, h("wbr")); buf = ""; }
+  }
+  if (buf) out.push(buf);
+  return out;
+}
+function when(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? {time: String(iso ?? ""), day: ""} :
+    {time: `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`,
+     day: d.toLocaleDateString(undefined, {weekday: "short", year: "numeric", month: "short", day: "numeric"})};
+}
+const shortWhen = iso => { if (!iso) return ""; const w = when(iso), today = when(new Date().toISOString()).day; return w.day === today ? w.time : `${w.day}, ${w.time}`; };
+
+function inline(text) {
+  const out = [];
+  const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let last = 0, m;
+  text = String(text ?? "");
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m[1] != null) out.push(isNode(m[1]) ? nodeLink(m[1]) : h("code", {}, breakable(m[1])));
+    else if (m[2] != null) out.push(h("strong", {}, m[2]));
+    else out.push(isNode(m[3]) ? nodeLink(m[3]) : h("span", {title: m[4]}, m[3]));
+    last = re.lastIndex;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+function markdown(text) {
+  const root = h("div", {class: "md"});
+  const lines = String(text ?? "").replace(/\r/g, "").split("\n");
+  let i = 0, para = [];
+  const flush = () => { if (para.length) { root.append(h("p", {}, inline(para.join(" ")))); para = []; } };
+  const cells = line => line.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  while (i < lines.length) {
+    const line = lines[i];
+    let m;
+    if (/^```/.test(line)) {
+      flush(); const body = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) body.push(lines[i++]);
+      i++; root.append(h("pre", {}, h("code", {}, body.join("\n")))); continue;
+    }
+    if ((m = /^(#{1,6})\s+(.*)$/.exec(line))) { flush(); root.append(h("h" + Math.min(m[1].length + 1, 4), {}, inline(m[2]))); i++; continue; }
+    if (/^\s*\|/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1])) {
+      flush(); const head = cells(line); i += 2; const body = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) body.push(cells(lines[i++]));
+      root.append(h("div", {class: "table-wrap"}, h("table", {}, h("thead", {}, h("tr", {}, head.map(c => h("th", {}, inline(c))))),
+        h("tbody", {}, body.map(r => h("tr", {}, r.map(c => h("td", {}, inline(c)))))))));
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
+      flush();
+      const stack = [];
+      while (i < lines.length && (m = /^(\s*)([-*]|\d+\.)\s+(.*)$/.exec(lines[i]))) {
+        const depth = Math.floor(m[1].length / 2);
+        while (stack.length > depth + 1) stack.pop();
+        if (stack.length < depth + 1) {
+          const list = h(/\d/.test(m[2]) ? "ol" : "ul");
+          if (stack.length) (stack[stack.length - 1].lastElementChild || stack[stack.length - 1]).append(list); else root.append(list);
+          stack.push(list);
+        }
+        stack[stack.length - 1].append(h("li", {}, inline(m[3])));
+        i++;
+        while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
+          stack[stack.length - 1].lastElementChild.append(" ", ...inline(lines[i].trim())); i++;
+        }
+      }
+      continue;
+    }
+    if ((m = /^>\s?(.*)$/.exec(line))) { flush(); root.append(h("blockquote", {}, inline(m[1]))); i++; continue; }
+    if (!line.trim()) { flush(); i++; continue; }
+    para.push(line.trim()); i++;
+  }
+  flush();
+  return root;
+}
+
+const view = {filter: "all", events: "key", eventCount: 20, journalLimit: 200, openEvents: new Set(), collapsed: new Set(), last: {}};
+let data = {status: null, jobs: [], events: []};
+function nodeLink(id) { return h("button", {class: "link", type: "button", onclick: e => { e.stopPropagation(); openNode(id); }}, id); }
+
+const STATE_LABEL = {OPEN: "Open", COMPLETED: "Completed", PROVED: "Proved", REFUTED: "Refuted", UNRESOLVED: "Unresolved", EXPAND: "Expand", BACKTRACK: "Backtrack", TERMINATE: "Terminate"};
+function credBadge(c) {
+  if (c === "CREDIBLE") return badge("check", "good", "Credible");
+  if (c === "NOT_CREDIBLE") return badge("cross", "crit", "Not credible");
+  return badge("ring", "muted", "Unchecked");
+}
+function credLabel(c) {
+  if (c === "CREDIBLE") return lbl("check", "muted", "Credible");
+  if (c === "NOT_CREDIBLE") return lbl("cross", "crit", "Not credible", "hot");
+  return lbl("ring", "muted", "Unchecked");
+}
+function verdictLabel(v) {
+  if (v === "PROVED") return lbl("check", "muted", "Proved");
+  if (v === "REFUTED") return lbl("cross", "crit", "Refuted", "hot");
+  if (v === "UNRESOLVED") return lbl("ring", "muted", "Unresolved");
+  return h("span", {class: "faint"}, v ? cap(words(v)) : "—");
+}
+function decisionLabel(n) {
+  if (n.status === "OPEN") return badge("dot", "accent", "Open", "open-badge");
+  if (n.decision === "EXPAND") return lbl("expand", "muted", "Expand");
+  if (n.decision === "BACKTRACK") return lbl("backtrack", "warn", "Backtrack", "hot");
+  if (n.decision === "TERMINATE") return lbl("stop", "muted", "Terminate");
+  return h("span", {class: "faint"}, n.decision ? cap(words(n.decision)) : "Completed");
+}
+function campaignState(c) {
+  if (c.closed) return badge("flag", "good", "Completed", "state-badge good");
+  if (c.paused) return badge("pause", "warn", "Paused", "state-badge warn");
+  if (c.setup === "drafting" || c.setup === "review") return badge("pencil", "accent", "Problem setup: " + c.setup, "state-badge accent");
+  if (c.setup === "approved" && !c.initialized) return badge("ring", "accent", "Approved, not started", "state-badge accent");
+  if (!c.initialized) return badge("ring", "muted", "Not initialized", "state-badge");
+  return badge("play", "accent", "Active", "state-badge accent");
+}
+function jobTone(state) {
+  const s = String(state);
+  if (s === "running") return ["play", "accent"];
+  if (s === "queued") return ["clock", "muted"];
+  if (s.startsWith("blocked")) return ["alert", "warn"];
+  if (s.startsWith("returned")) return ["check", "accent"];
+  if (s.startsWith("ended without")) return ["alert", "crit"];
+  if (s === "processed") return ["check", "muted"];
+  if (s === "cancelled" || s === "superseded") return ["cross", "muted"];
+  return ["dot", "muted"];
+}
+
+function renderHeader(s) {
+  const c = s.campaign;
+  $("title").textContent = c.title || "Ramulus campaign";
+  document.title = (c.title ? c.title + " · " : "") + "Ramulus";
+  $("pack").textContent = c.pack_id ? c.pack_id : "";
+  $("state").replaceChildren(campaignState(c));
+  const banners = [];
+  if (c.closed) banners.push(h("div", {class: "banner good"}, icon("flag", "good", 16),
+    h("div", {}, h("b", {}, "Campaign completed. "), "Closure node ", c.closure_node ? nodeLink(c.closure_node) : "—",
+      c.closure_statement ? h("div", {class: "muted"}, inline(c.closure_statement)) : null)));
+  if (c.setup === "drafting") banners.push(h("div", {class: "banner"}, icon("pencil", "accent", 16), h("div", {},
+    h("b", {}, "Problem setup. "), "A problem_setup child is drafting the problem pack; the research starts after you approve it. Check with ",
+    h("code", {}, "ramulus review"), ".")));
+  if (c.setup === "review") banners.push(h("div", {class: "banner warn"}, icon("alert", "warn", 16), h("div", {},
+    h("b", {}, "A draft problem pack awaits your review. "), "Run ", h("code", {}, "ramulus review"), ", then ",
+    h("code", {}, "ramulus approve"), " or ", h("code", {}, "ramulus revise --feedback"), ".")));
+  if (c.paused) banners.push(h("div", {class: "banner warn"}, icon("pause", "warn", 16), h("div", {},
+    h("b", {}, "Paused. "), "No new children are launched; running ones finish. Resume with ", h("code", {}, "ramulus resume"), ".")));
+  $("banners").replaceChildren(...banners);
+}
+
+function renderSummary(s) {
+  const bounds = Object.values(s.bounds || {}).map(b => h("div", {class: "bound"},
+    h("div", {class: "kicker"}, "Accepted bound ", h("b", {}, b.name)),
+    h("div", {class: "bound-value"}, b.value),
+    h("div", {class: "bound-text"}, inline(b.statement)),
+    h("div", {class: "bound-src"},
+      b.node_id ? h("span", {class: "lbl"}, icon("check", "good", 12), "Proved in ", nodeLink(b.node_id)) : h("span", {}, "Baseline"),
+      h("span", {class: "mono", title: b.evidence_path}, breakable(b.evidence_path)))));
+  if (!bounds.length) bounds.push(h("div", {class: "bound"}, h("div", {class: "kicker"}, "Accepted bounds"),
+    h("div", {class: "bound-value faint"}, "—"),
+    h("div", {class: "bound-text"}, s.campaign.initialized ? "None recorded yet." : "Recorded once the research starts.")));
+  $("bounds").replaceChildren(...bounds);
+  const stat = (label, used, cap, sub) => {
+    const pct = cap ? Math.min(100, Math.round(100 * used / cap)) : 0;
+    return h("div", {},
+      h("div", {class: "stat-head"}, h("span", {class: "stat-label"}, label),
+        h("span", {class: "stat-value"}, String(used), h("small", {}, ` / ${cap}`))),
+      h("div", {class: "meter" + (cap && used >= cap ? " full" : ""), role: "meter", "aria-valuemin": 0, "aria-valuemax": cap, "aria-valuenow": used, "aria-label": label},
+        h("span", {style: `width:${pct}%`})),
+      h("div", {class: "stat-sub"}, sub));
+  };
+  const queued = s.pending_jobs.filter(j => j.state === "queued").length;
+  const nodes = Object.values(s.nodes || {});
+  const held = (s.campaign.held_reports || []).length;
+  $("capacity").replaceChildren(
+    stat("Children running", s.active_children.length, s.limits.max_active_children,
+      s.active_children.length >= s.limits.max_active_children ? `At the cap; ${queued} queued` : `${queued} queued`),
+    stat("Open nodes", s.open_frontier.length, s.limits.max_open_nodes,
+      `${nodes.length} in the tree, ${nodes.filter(n => n.status === "COMPLETED").length} completed` +
+      (s.limits.min_open_nodes > 1 ? `; floor ${s.limits.min_open_nodes}` : "") +
+      (held ? `; ${held} route proposal${held > 1 ? "s" : ""} held until there is room` : "")));
+}
+
+function renderTree(s) {
+  const nodes = s.nodes || {};
+  const ids = Object.keys(nodes).sort();
+  const frontier = Object.fromEntries((s.open_frontier || []).map(f => [f.node_id, f]));
+  const open = ids.filter(id => nodes[id].status === "OPEN");
+  $("expand-all").hidden = !view.collapsed.size;
+  if (!ids.length) {
+    $("tree-count").textContent = "";
+    $("tree").replaceChildren(h("div", {class: "empty"}, s.campaign.setup && s.campaign.setup !== "approved"
+      ? "No tree yet: the research starts after the problem setup is approved."
+      : "No tree yet: the root initializes the research (N0000) when it starts."));
+    return;
+  }
+  const kids = {};
+  const roots = [];
+  for (const id of ids) {
+    const p = nodes[id].parent_id;
+    if (p && nodes[p] && p !== id) (kids[p] = kids[p] || []).push(id); else roots.push(id);
+  }
+  const depth = {};
+  const depthOf = id => {
+    if (depth[id] != null) return depth[id];
+    depth[id] = 0;
+    const p = nodes[id].parent_id;
+    return (depth[id] = p && nodes[p] ? depthOf(p) + 1 : 0);
+  };
+  const deepest = Math.max(...ids.map(depthOf));
+  $("tree-count").textContent = `${ids.length} node${ids.length > 1 ? "s" : ""} · ${open.length} open · depth ${deepest}`;
+  let visible = null;
+  if (view.filter === "open") {
+    visible = new Set();
+    for (const id of open) for (let n = id; n && nodes[n] && !visible.has(n); n = nodes[n].parent_id) visible.add(n);
+  }
+  const shown = id => !visible || visible.has(id);
+  const childrenOf = id => (kids[id] || []).filter(shown);
+  const below = {};
+  const countBelow = id => below[id] ?? (below[id] = childrenOf(id).reduce((sum, k) => sum + 1 + (seen.has(k) ? 0 : countBelow(k)), 0));
+  const rows = [], seen = new Set();
+  let levels = 0;
+  const hide = id => { for (const k of childrenOf(id)) if (!seen.has(k)) { seen.add(k); hide(k); } };
+  const walk = (id, gutter, chained) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const n = nodes[id];
+    const children = childrenOf(id).filter(k => !seen.has(k));
+    const collapsible = children.length > 0 && (!chained || children.length > 1);
+    const collapsed = collapsible && view.collapsed.has(id);
+    levels = Math.max(levels, gutter.length);
+    rows.push(treeRow(id, n, {gutter, chained, collapsible, collapsed, below: collapsible ? countBelow(id) : 0,
+      down: children.length > 0 && !collapsed, next: frontier[id] && frontier[id].next, dim: visible && n.status !== "OPEN"}));
+    if (collapsed) { hide(id); return; }
+    const base = gutter.map(g => g === "tee" ? "pipe" : g === "elbow" ? "none" : g);
+    if (children.length === 1) walk(children[0], base, true);
+    else children.forEach((k, i) => walk(k, [...base, i < children.length - 1 ? "tee" : "elbow"], false));
+  };
+  roots.filter(shown).forEach(r => walk(r, [], false));
+  ids.filter(id => shown(id) && !seen.has(id)).forEach(id => walk(id, [], false));
+  const head = h("div", {class: "tgrid thead", "aria-hidden": "true"}, h("div", {}, "Node and route"),
+    h("div", {class: "tcol"}, "Focus"), h("div", {class: "tcol"}, "Verdict"), h("div", {class: "tcol"}, "Credibility"), h("div", {class: "tcol"}, "Decision"));
+  const list = h("ul", {class: "tree", style: `--levels:${Math.max(1, levels)}`}, rows);
+  $("tree").replaceChildren(head, rows.length ? list : h("div", {class: "empty"}, "No open nodes."));
+}
+
+function treeRow(id, n, o) {
+  const isOpen = n.status === "OPEN";
+  const dot = !n.parent_id ? "root" : isOpen ? "open" : n.decision === "TERMINATE" ? "closed" : "";
+  const focus = n.research_direction ? cap(words(n.research_direction)) : "—";
+  const toggle = o.collapsible ? h("button", {class: "ntoggle", type: "button", "aria-expanded": String(!o.collapsed),
+    title: (o.collapsed ? "Show" : "Hide") + ` the ${o.below} node${o.below > 1 ? "s" : ""} below ${id}`,
+    onclick: e => {
+      e.stopPropagation();
+      view.collapsed.has(id) ? view.collapsed.delete(id) : view.collapsed.add(id);
+      renderTree(data.status);
+      $("tree").querySelector(`[data-id="${id}"] .ntoggle`)?.focus();
+    }},
+    icon(o.collapsed ? "right" : "down", null, 10), o.collapsed ? `${o.below} hidden` : String(o.below)) : null;
+  const open = () => openNode(id);
+  return h("li", {class: "tgrid trow" + (isOpen ? " is-open" : "") + (o.dim ? " dim" : ""), tabindex: 0, "data-id": id,
+    "aria-label": `${id} ${n.route_key || ""}`, onclick: open,
+    onkeydown: e => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } }},
+    h("div", {class: "ncell"},
+      o.gutter.map(g => h("span", {class: "rail " + g})),
+      h("span", {class: "knot" + (o.chained ? " up" : "") + (o.down ? " down" : "")}, h("i", {class: "dot " + dot})),
+      h("div", {class: "ncontent"},
+        h("div", {class: "nline"}, h("span", {class: "nid"}, id),
+          h("span", {class: "nroute", title: n.route_key || null}, breakable(n.route_key || ""), toggle)),
+        o.next ? h("div", {class: "nnext"}, icon("arrow", "accent", 12), h("span", {}, cap(o.next))) : null,
+        h("div", {class: "mline"}, focus !== "—" ? h("span", {}, focus) : null, verdictLabel(n.mathematical_verdict),
+          credLabel(n.credibility), decisionLabel(n)))),
+    h("div", {class: "tcell focus"}, focus),
+    h("div", {class: "tcell"}, verdictLabel(n.mathematical_verdict)),
+    h("div", {class: "tcell"}, credLabel(n.credibility)),
+    h("div", {class: "tcell"}, decisionLabel(n)));
+}
+
+const ACTION_TONE = {report_blocker: ["alert", "warn"], process: ["arrow", "accent"], reassign: ["arrow", "accent"],
+  select: ["arrow", "accent"], initialize: ["arrow", "accent"], setup_review: ["alert", "warn"], setup_revise: ["alert", "warn"],
+  dispatch: ["clock", "muted"], consider_root_selector: ["ring", "muted"], closed: ["flag", "good"]};
+const FOR_USER = new Set(["report_blocker", "setup_review", "setup_revise", "initialize"]);
+function renderActions(s) {
+  const acts = (s.next_actions || []).map(a => {
+    const text = String(a.action || "");
+    const optional = /^Optional:\s*/.test(text);
+    return {kind: a.kind, text: text.replace(/^Optional:\s*/, ""), optional, rank: FOR_USER.has(a.kind) ? 0 : optional ? 2 : 1};
+  }).sort((a, b) => a.rank - b.rank);
+  $("next-count").textContent = acts.length ? String(acts.length) : "";
+  if (!acts.length) { $("actions").replaceChildren(h("div", {class: "empty"}, "Nothing to do; the children are working.")); return; }
+  $("actions").replaceChildren(h("ul", {class: "list"}, acts.map(a => {
+    const [ic, tone] = ACTION_TONE[a.kind] || ["arrow", "accent"];
+    return h("li", {class: "item" + (a.rank === 0 ? " attention" : a.rank === 2 ? " quiet" : "")}, icon(ic, tone, 14),
+      h("div", {class: "item-text"}, inline(cap(a.text))), a.optional ? h("div", {class: "item-meta"}, "Optional") : null);
+  })));
+}
+function selectionLabel(j) {
+  return j.selection_mode + (j.route_position == null ? "" : " · #" + j.route_position);
+}
+function renderWork(s) {
+  const jobs = s.pending_jobs || [];
+  $("work-count").textContent = jobs.length ? String(jobs.length) : "";
+  if (!jobs.length) { $("work").replaceChildren(h("div", {class: "empty"}, "Nothing running or queued.")); return; }
+  $("work").replaceChildren(h("ul", {class: "list"}, jobs.map(j => {
+    const [ic, tone] = jobTone(j.state);
+    return h("li", {class: "item"}, icon(ic, tone, 14),
+      h("div", {class: "item-title"}, inline(cap(j.task).replace(/\b(N\d{4})\b/, "`$1`")),
+        j.selection_mode ? " · " + selectionLabel(j) : null),
+      h("div", {class: "item-meta"}, h("span", {class: tone === "warn" || tone === "crit" ? tone : null}, cap(j.state)),
+        h("span", {class: "mono"}, breakable(j.identity)),
+        j.output ? h("span", {}, "writes ", h("span", {class: "mono"}, breakable(j.output))) : null));
+  })));
+}
+
+const EVENT_TONE = ev => /violation|failed/.test(ev) ? ["alert", "crit"]
+  : /blocked|capacity|stale/.test(ev) ? ["alert", "warn"]
+  : /closed|approved|bound_recorded/.test(ev) ? ["flag", "good"]
+  : ["dot", "muted"];
+const isKey = e => !(e.event === "job_launched" || e.event === "checkpoint" || (e.event === "job_exited" && e.outcome === "submitted"));
+const SKIP = new Set(["at", "event", "actor", "prev", "seq"]);
+function facts(e) {
+  const out = [];
+  const id = v => isNode(v) ? nodeLink(v) : h("span", {class: "mono"}, String(v));
+  const text = (label, v) => out.push(h("span", {}, label ? label + " " : "", h("b", {}, String(v))));
+  const short = v => String(v).length > 90 ? String(v).slice(0, 88) + "…" : String(v);
+  if (e.node_id) out.push(id(e.node_id));
+  if (e.target && e.target !== e.node_id) out.push(h("span", {}, "at ", id(e.target)));
+  if (e.job_id) out.push(id(e.job_id));
+  if (e.selector_id) out.push(id(e.selector_id));
+  if (e.revision != null && typeof e.revision !== "object") text("", "rev " + e.revision);
+  if (e.decision) text("", STATE_LABEL[e.decision] || cap(words(e.decision)));
+  if (e.recommendation) out.push(credLabel(e.recommendation));
+  if (e.proposed_verdict) text("proposes", STATE_LABEL[e.proposed_verdict] || words(e.proposed_verdict));
+  if (e.outcome) text("", cap(words(e.outcome)));
+  if (e.created) out.push(h("span", {}, "created ", id(e.created)));
+  if (e.name && e.value != null) text("", `${e.name} = ${e.value}`);
+  for (const k of ["reason", "feedback", "pack", "candidate"]) if (e[k] && typeof e[k] !== "object") text(words(k), short(e[k]));
+  if (Array.isArray(e.jobs_created) && e.jobs_created.length) out.push(h("span", {}, "queued ", ...e.jobs_created.map(id)));
+  if (e.result && e.result.follow_up && e.result.follow_up.kind) text("next", words(e.result.follow_up.kind));
+  return out;
+}
+function renderActivity(all) {
+  const events = view.events === "key" ? all.filter(isKey) : all;
+  const shown = events.slice(-view.eventCount).reverse();
+  $("act-count").textContent = view.events === "key" ? `${events.length} of the last ${all.length} events` : `last ${all.length} events`;
+  const list = h("ul", {class: "act"});
+  let day = null;
+  for (const e of shown) {
+    const w = when(e.at);
+    if (w.day !== day) { day = w.day; list.append(h("li", {class: "day"}, w.day)); }
+    const key = e.prev || e.at + e.event;
+    const [ic, tone] = EVENT_TONE(String(e.event));
+    const detail = Object.fromEntries(Object.entries(e).filter(([k]) => !SKIP.has(k)));
+    const d = h("details", {ontoggle: ev => ev.target.open ? view.openEvents.add(key) : view.openEvents.delete(key)},
+      h("summary", {},
+        h("span", {class: "when", title: e.at}, w.time),
+        h("span", {class: "what"}, icon(ic, tone, 10), cap(words(e.event))),
+        h("span", {class: "facts"}, facts(e)),
+        h("span", {class: "actor"}, e.actor || "")),
+      h("pre", {}, JSON.stringify(detail, null, 2)));
+    if (view.openEvents.has(key)) d.open = true;
+    list.append(h("li", {}, d));
+  }
+  const hasOlder = shown.length < events.length || all.length >= view.journalLimit;
+  const more = hasOlder ? h("div", {class: "more"}, h("button", {class: "btn", type: "button", onclick: () => {
+    view.eventCount += 25;
+    if (view.eventCount > events.length && all.length >= view.journalLimit) { view.journalLimit += 200; refresh(); } else renderActivity(data.events);
+  }}, "Show older events")) : null;
+  $("activity").replaceChildren(shown.length ? list : h("div", {class: "empty"}, "No events yet."), more || "");
+}
+
+function renderJobs(jobs) {
+  $("jobs-count").textContent = String(jobs.length);
+  if (!jobs.length) { $("jobs").replaceChildren(h("div", {class: "empty"}, "No jobs yet.")); return; }
+  $("jobs").replaceChildren(h("div", {class: "table-wrap"}, h("table", {},
+    h("thead", {}, h("tr", {}, ["Job", "Kind", "Target", "State", "Outcome", "Launched", "Ended"].map(c => h("th", {}, c)))),
+    h("tbody", {}, jobs.slice().reverse().map(j => {
+      const [ic, tone] = jobTone(j.state);
+      return h("tr", {},
+        h("td", {class: "mono"}, j.job_id),
+        h("td", {}, j.selection_mode
+          ? "Selector · " + selectionLabel(j)
+          : cap(words(j.kind)) + (j.revision ? ` (rev ${j.revision})` : "")),
+        h("td", {}, j.target ? (isNode(j.target) ? nodeLink(j.target) : j.target) : "—"),
+        h("td", {}, badge(ic, tone, j.state)),
+        h("td", {}, j.outcome ? words(j.outcome) : "—"),
+        h("td", {class: "tab"}, shortWhen(j.launched_at) || "—"),
+        h("td", {class: "tab"}, shortWhen(j.ended_at) || "—"));
+    })))));
+}
+
+const dlg = $("detail");
+function showDialog(eyebrow, title, body) {
+  $("dlg-eyebrow").textContent = eyebrow;
+  $("dlg-title").replaceChildren(...[].concat(title));
+  $("dlg-body").replaceChildren(body);
+  $("dlg-body").scrollTop = 0;
+  if (!dlg.open) dlg.showModal();
+}
+$("dlg-close").onclick = () => dlg.close();
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+const FIELD_LABEL = {parent_id: "Parent", mathematical_verdict: "Verdict", research_direction: "Focus", created_at_utc: "Created",
+  completed_at_utc: "Completed", independent_check_paths: "Independent checks", selector_report_path: "Selector report",
+  control_selector_report_path: "Control selector report", evidence_paths: "Evidence", cross_dependencies: "Cross dependencies"};
+function fieldValue(k, v) {
+  if (v == null || v === "" || (Array.isArray(v) && !v.length)) return h("span", {class: "faint"}, "—");
+  if (Array.isArray(v)) return h("ul", {}, v.map(x => h("li", {}, typeof x === "object"
+    ? Object.entries(x).map(([a, b], i) => [i ? " · " : "", isNode(b) ? nodeLink(b) : h("span", {class: /path/.test(a) ? "mono" : ""}, String(b))])
+    : h("span", {class: "mono"}, breakable(x)))));
+  if (isNode(v)) return nodeLink(v);
+  if (k === "credibility") return credBadge(v);
+  if (/_at_utc$/.test(k)) return h("span", {class: "tab", title: v}, shortWhen(v));
+  if (/path|owner/.test(k)) return h("span", {class: "mono"}, breakable(v));
+  if (k === "research_direction") return h("span", {}, cap(words(v)));
+  return h("span", {}, STATE_LABEL[v] || breakable(v));
+}
+async function openNode(id) {
+  try {
+    const r = await fetch("/api/node/" + encodeURIComponent(id));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    const meta = d.meta || {};
+    const grid = h("dl", {class: "facts-grid"});
+    for (const [k, v] of Object.entries(meta)) {
+      if (k === "node_id" || k === "route_key") continue;
+      grid.append(h("div", {class: Array.isArray(v) && v.length ? "wide" : ""}, h("dt", {}, FIELD_LABEL[k] || cap(words(k))), h("dd", {}, fieldValue(k, v))));
+    }
+    showDialog("Node " + id, meta.route_key ? breakable(meta.route_key) : id, h("div", {}, grid, markdown(d.body ?? d.text)));
+  } catch (err) {
+    showDialog("Node " + id, id, h("div", {class: "empty"}, "Could not load the node card: " + err.message));
+  }
+}
+$("report-btn").onclick = async () => {
+  try {
+    const r = await fetch("/api/report");
+    const text = await r.text();
+    const title = (/^# (.*)\n/.exec(text) || [])[1];
+    showDialog("Campaign report", title || "Report", markdown(title ? text.replace(/^# .*\n/, "") : text));
+  } catch (err) { showDialog("Campaign report", "Report", h("div", {class: "empty"}, "Could not load the report: " + err.message)); }
+};
+
+const THEMES = ["auto", "light", "dark"];
+function applyTheme(t) {
+  if (t === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  $("theme-btn").textContent = "Theme: " + t;
+}
+let theme = "auto";
+try { theme = localStorage.getItem("ramulus-theme") || "auto"; } catch (e) {}
+applyTheme(THEMES.includes(theme) ? theme : "auto");
+$("theme-btn").onclick = () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  applyTheme(theme);
+  try { localStorage.setItem("ramulus-theme", theme); } catch (e) {}
+};
+for (const b of document.querySelectorAll("[data-filter]")) b.onclick = () => {
+  view.filter = b.dataset.filter;
+  for (const o of document.querySelectorAll("[data-filter]")) o.setAttribute("aria-pressed", String(o === b));
+  if (data.status) renderTree(data.status);
+};
+$("expand-all").onclick = () => { view.collapsed.clear(); if (data.status) renderTree(data.status); };
+
+for (const b of document.querySelectorAll("[data-events]")) b.onclick = () => {
+  view.events = b.dataset.events;
+  view.eventCount = 20;
+  for (const o of document.querySelectorAll("[data-events]")) o.setAttribute("aria-pressed", String(o === b));
+  renderActivity(data.events);
+};
+
+function changed(key, value) {
+  const sig = JSON.stringify(value);
+  if (view.last[key] === sig) return false;
+  view.last[key] = sig;
+  return true;
+}
+async function refresh() {
+  try {
+    const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ": HTTP " + r.status); return r.json(); });
+    const [s, j, jr] = await Promise.all([get("/api/status"), get("/api/jobs"), get("/api/journal?limit=" + view.journalLimit)]);
+    data = {status: s, jobs: j.jobs || [], events: jr.events || []};
+    if (changed("head", [s.campaign])) renderHeader(s);
+    if (changed("summary", [s.bounds, s.limits, s.active_children, s.open_frontier, s.nodes, s.pending_jobs, s.campaign])) renderSummary(s);
+    if (changed("tree", [s.nodes, s.open_frontier, s.campaign.setup, view.filter])) renderTree(s);
+    if (changed("actions", s.next_actions)) renderActions(s);
+    if (changed("work", s.pending_jobs)) renderWork(s);
+    if (changed("activity", [data.events.length, data.events[data.events.length - 1]])) renderActivity(data.events);
+    if (changed("jobs", data.jobs)) renderJobs(data.jobs);
+    $("app").classList.remove("loading");
+    $("live").classList.remove("is-down");
+    $("live-text").textContent = "Updated " + when(new Date().toISOString()).time;
+  } catch (err) {
+    $("app").classList.add("loading");
+    $("live").classList.add("is-down");
+    $("live-text").textContent = "Disconnected; retrying";
+  }
+}
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

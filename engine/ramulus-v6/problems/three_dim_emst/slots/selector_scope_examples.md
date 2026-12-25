@@ -1,0 +1,1 @@
+a restricted input class, a single subroutine, a particular data structure, or one case decomposition

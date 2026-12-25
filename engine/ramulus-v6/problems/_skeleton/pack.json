@@ -1,0 +1,26 @@
+{
+  "title": "[Problem title]",
+  "definitions": "[Optional: define every object the problem mentions, precisely.]",
+  "objective": "[State the research question in one or two sentences.]",
+  "closure_statements": [
+    {"id": "positive", "summary": "[What a complete, independently checked result establishing the conjectured answer must prove, with its model and scope.]"},
+    {"id": "negative", "summary": "[What a complete, independently checked refutation or impossibility result must prove, with its model and scope.]"}
+  ],
+  "baseline": [
+    {"key": "EXAMPLE_PAPER", "summary": "[What the paper proves that the campaign may cite without re-proof.]"}
+  ],
+  "bounds": [
+    {
+      "name": "B",
+      "better": "lower",
+      "description": "[the quantity the campaign improves, e.g. an exponent]",
+      "initial": "2",
+      "initial_statement": "[the best bound in the baseline literature]",
+      "initial_evidence": "baseline:EXAMPLE_PAPER",
+      "example": "3/2"
+    }
+  ],
+  "known_implications": [
+    "[Optional: an implication between known results that the root records in N0000.]"
+  ]
+}

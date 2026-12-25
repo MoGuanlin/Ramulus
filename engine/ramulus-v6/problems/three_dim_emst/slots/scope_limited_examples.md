@@ -1,0 +1,1 @@
+a restricted function class, topology class, local inequality, or case decomposition

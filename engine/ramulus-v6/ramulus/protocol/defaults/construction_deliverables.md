@@ -1,0 +1,1 @@
+the construction with its proof, the refutation, the exact counterexample, exhaustive certificate, or theorem-strength blocker

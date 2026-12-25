@@ -1,0 +1,1 @@
+Every artifact states its exact claim with all quantifiers, its model and hypotheses, the complete argument or construction, and every dependency with its evidence path.

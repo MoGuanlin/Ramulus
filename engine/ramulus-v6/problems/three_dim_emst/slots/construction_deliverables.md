@@ -1,0 +1,1 @@
+the algorithm with correctness proof and complexity analysis, the lower-bound proof, the exact counterexample, exhaustive certificate, or theorem-strength blocker

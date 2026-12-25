@@ -1,0 +1,1 @@
+a mathematical conjecture, algorithmic approach, lower-bound strategy, or reduction

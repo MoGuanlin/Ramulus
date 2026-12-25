@@ -1,0 +1,41 @@
+# AGENTS.md
+
+`RESEARCH_PROMPT.md` is the sole research-process and exploration-tree protocol for this workspace. This file contains only project-specific constraints that must also apply automatically to child agents.
+
+## Research scope
+
+{{slot:agents_objective_bullet}}- Treat the Markdown papers under `references/baseline/` (indexed in `references/README.md`) as the immutable user-authorized `CREDIBLE` literature baseline, within the scope stated in Section 2. Do not re-prove, audit, or modify them.
+- Material under `references/context/` is background only, never baseline. Results not covered by the authorized baseline require a new proof and independent check, including results from papers whose full text is not in this workspace, unless they come from a credible external paper as below (Section 2).
+- A result of a credible external paper (published in a peer-reviewed journal or refereed conference proceedings, or a standard textbook) may be cited directly, within its stated hypotheses, without re-proof, once the node has downloaded the paper into its artifact directory. That directory also holds a Markdown transcription of the cited statement, with the definitions and hypotheses it depends on, and the paper's full reference. The node's independent checker verifies that the source qualifies, that the downloaded copy is that paper, that the transcription matches it, and that the hypotheses hold where the result is used; a citation that fails this audit makes the check `NOT_CREDIBLE`. A paper that cannot be downloaded cannot be cited.
+{{slot:agents_scope_bullets}}- Every selector report recommends at most one route; every recommended route must satisfy the closure-link and support requirements of Section 4.3. `TERMINATE` closes the whole route up to the nearest ancestor with other open work, and only on one of the grounds `REFUTED`, `DOMINATED`, or `EXHAUSTED` as defined in Section 4.3; repeated failure alone is not `EXHAUSTED`.
+- Do not use material from other workspaces.
+- `research_direction` is a soft indexing label. It never limits reading, citation, cross-dependencies, or proof use across labels.
+- A newly proved bound immediately updates the accepted bounds; its node then receives an ordinary control decision under Section 4.3.
+- No `TERMINATE` ends the research campaign. Continue until the closure criterion is met or the user explicitly changes or ends the objective.
+
+## Agent roles
+
+- The root is the pure research coordinator and must obey the role boundaries in Section 4.
+- Route selection and preliminary mathematical scouting are assigned to a fresh `route_selector` child, whose only output is under `route_selection/SXXXX/`.
+- Each selector handles one target node; multiple selectors may run in parallel, and a root-initiated new-route selector targets only `N0000`.
+- A `route_selector` counts toward the {{slot:max_children}}-child cap, is never reused, and may not create descendants or edit any tree, registry, node, or formal artifact file.
+- Every new control decision (`EXPAND`, `TERMINATE`, or `BACKTRACK`) and every new route or replacement must be recommended by a fresh `route_selector` report. The root only records and applies that recommendation.
+- The root may have at most {{slot:max_children}} child agents active at one time and at most {{slot:max_open_nodes}} open frontier nodes.
+- Every new bounded task uses a freshly created child agent. Do not reuse a child after its task finishes; its freed concurrency slot may be filled by a new child identity.
+- Every child assignment must explicitly prohibit the child from creating agents or descendants.
+- A child must never create or delegate to another agent, create tree nodes, or edit `TREE.md` or `RESEARCH_REGISTRY.md`.
+- A child works only on its assigned question and output paths, persists its result there, and returns the exact paths to the root.
+- If {{slot:max_children}} children are already active, additional route-selection or formal node work waits for a free slot; the root does not take over either task.
+
+## Capacity errors
+
+When a child agent hits a model-capacity error, or the runtime refuses to create a child (for example an agent thread limit), the root must **wait and retry with the same model**, not downgrade to a lighter or smaller model. Such runtime limits are temporary conditions, not protocol rules: do not record them as caps or facts in the registry, node cards, assignment cards, or reports. A lighter model is likely to produce lower-quality proofs or miss subtle issues. If capacity is persistently unavailable, leave the assignment pending and report the blocker to the user rather than silently substituting a weaker model.
+
+## Mathematical evidence
+
+- Numerical experiments, sampling, intuition, and conversation text are discovery material, not proof.
+- New mathematical results follow the evidence and independent-check rules in Section 7 before becoming `CREDIBLE` or `COMPLETED`.
+- Use another node's conclusion only when that node is `COMPLETED + CREDIBLE`; cite its exact result and evidence path through `cross_dependencies`, without creating dependency cycles.
+- Never overwrite a completed node or evidence referenced by it, and never edit an earlier revision or check report. After a `NOT_CREDIBLE` check, the node stays open and a fresh child writes a new revision file under the repair rule in Section 7; a changed claim or mechanism, or a correction of a completed result, goes in a new node.
+- Store complete mathematical deliverables only in their assigned artifact files; keep node and registry files concise.
+- Run `python3 -B exploration_tree/verify_tree.py` after every control-tree checkpoint.{{slot:sys_agents_section}}

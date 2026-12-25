@@ -1,0 +1,1 @@
+a certificate that relies on a positive numerical margin, a restricted class without a reduction to the full problem, or a proxy whose sharp form is refuted

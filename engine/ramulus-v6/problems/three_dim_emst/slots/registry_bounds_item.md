@@ -1,0 +1,1 @@
+exponent bounds $L$ and $U$ (the campaign targets $L\ge 1$ and $U\le 1$, where the exponent $\alpha$ means $O(n^\alpha)$ or $\Omega(n^\alpha)$), one line each with its evidence path

@@ -1,0 +1,1 @@
+A conditional lower bound, an approximation algorithm, a restricted input model, a lower bound that does not apply to the real-RAM model, or a result in dimension $d\ne3$ does not close the campaign (Section 1). Record its precise scope and assess whether it constitutes material progress under Section 4.3.

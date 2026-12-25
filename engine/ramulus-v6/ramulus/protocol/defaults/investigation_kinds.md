@@ -1,0 +1,1 @@
+a construction with its proof, a refutation, a reduction, or a structural result

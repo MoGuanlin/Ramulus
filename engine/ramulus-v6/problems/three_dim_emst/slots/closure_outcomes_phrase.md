@@ -1,0 +1,1 @@
+exactly one of the two real-RAM outcomes stated in Section 1

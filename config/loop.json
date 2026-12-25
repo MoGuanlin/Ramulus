@@ -1,0 +1,204 @@
+{
+ "models": {
+  "default": "gpt-6.3-astra"
+ },
+ "effort": {
+  "proposer": "max",
+  "scout": "max",
+  "explorer": "max",
+  "checker": "max",
+  "judge": "max",
+  "reviser": "max",
+  "setup": "max"
+ },
+ "web_search": {
+  "proposer": true,
+  "scout": true,
+  "explorer": true,
+  "checker": true,
+  "judge": true,
+  "reviser": true,
+  "setup": true
+ },
+ "shell_network": {
+  "proposer": true,
+  "scout": true,
+  "explorer": true,
+  "checker": true,
+  "judge": false,
+  "reviser": true,
+  "setup": true
+ },
+ "timeout_minutes": {
+  "proposer": null,
+  "scout": null,
+  "explorer": null,
+  "checker": null,
+  "judge": null,
+  "reviser": null,
+  "setup": null
+ },
+ "stop": {
+  "stuck_minutes": 60
+ },
+ "prices_usd_per_million_tokens": {
+  "gpt-6.3-astra": {
+   "input": 8.0,
+   "cached_input": 0.4,
+   "output": 40.0,
+   "cache_write": 10.0,
+   "cache_write_12h": 20.0,
+   "long_context_threshold": 272000,
+   "long_context_multipliers": {
+    "input": 2,
+    "cached_input": 2,
+    "cache_write": 2,
+    "output": 1.5
+   },
+   "task_estimate_usd": {
+    "proposer": 7.5,
+    "screen": 1.5,
+    "sharpen": 5.0,
+    "scout": 12.0,
+    "explorer": 7.0,
+    "checker": 4.5,
+    "auditor": 4.5,
+    "judge": 0.65,
+    "reviser": 5.0,
+    "surveyor": 12.0,
+    "editor": 7.0,
+    "critic": 10.0,
+    "pack_revise": 5.0,
+    "controls_author": 7.0,
+    "controls_check": 5.0,
+    "report": 2.0,
+    "inner_setup": 3.75,
+    "inner_job": 3.75,
+    "inner_report": 7.0
+   }
+  },
+  "gpt-6.2-sol": {
+   "input": 2.0,
+   "cached_input": 0.1,
+   "output": 10.0,
+   "knowledge_cutoff": "2026-06-01",
+   "cache_write": 2.5,
+   "cache_write_12h": 5.0,
+   "long_context_threshold": 272000,
+   "long_context_multipliers": {
+    "input": 2,
+    "cached_input": 2,
+    "cache_write": 2,
+    "output": 1.5
+   },
+   "task_estimate_usd": {
+    "proposer": 0.4,
+    "scout": 0.6,
+    "explorer": 1.0,
+    "checker": 0.6,
+    "judge": 0.1,
+    "reviser": 0.3,
+    "inner_setup": 0.94,
+    "inner_job": 0.94,
+    "inner_report": 1.0
+   }
+  }
+ },
+ "min_codex_version": "0.177.1",
+ "cost_multiplier": 1.0,
+ "cache_write_assumption": "30m",
+ "allow_model_mismatch": false,
+ "budget": {
+  "max_usd": null,
+  "max_tasks": null,
+  "rescore_max_usd": null,
+  "controls_max_usd": null,
+  "setup_max_usd": null,
+  "expand_max_usd": null
+ },
+ "loop": {
+  "loops": 9,
+  "rounds": 0,
+  "candidates": 5,
+  "screen": true,
+  "second_check": true,
+  "free_every": 4,
+  "empirical_every": "marks",
+  "max_reproposals": 2,
+  "variants_per_revision": 1,
+  "min_score_to_improve": null,
+  "stop_improving_at": 9.0,
+  "explorers": [
+   "explorer"
+  ],
+  "skip_exploration_if": [
+   "ANSWERED"
+  ],
+  "check_claims": true,
+  "explorer_sees_previous_attempts": true,
+  "dedupe_threshold": 0.95
+ },
+ "review": {
+  "top": 10,
+  "spread": 6,
+  "seed": 42
+ },
+ "parallel": 4,
+ "max_attempts_per_task": 6,
+ "sandbox_mode": "workspace-write",
+ "block_slash_tmp": true,
+ "record_max_file_mb": 50,
+ "hide_api_key_from_commands": true,
+ "session_lookback_days": 30,
+ "codex_bin": "codex",
+ "explorer_data_dir": "",
+ "explorer_max_download_gb": 20,
+ "explorer_gpu": "auto",
+ "runs_dir": "runs",
+ "prompts_dir": "prompts",
+ "topic_dir": "topics/dt-llm",
+ "inner": {
+  "explore_with": "both",
+  "engine_dir": "engine/ramulus-v6",
+  "skip_types": [
+   "E"
+  ],
+  "probe_tasks": 15,
+  "at_budget": "finish",
+  "limits": {
+   "max_children": 4,
+   "max_open_nodes": 6,
+   "min_open_nodes": 1
+  },
+  "parallel_probes": 2,
+  "models": null,
+  "efforts": null,
+  "sandbox": null,
+  "web_search": null,
+  "child_network": null,
+  "engine_mcp_required": true,
+  "setup_redrafts": 1,
+  "root_restarts": 3,
+  "root_grace_seconds": 300,
+  "stop_stuck_jobs": true,
+  "stuck_job_stops": 2,
+  "poll_seconds": 15,
+  "view_max_file_mb": 20,
+  "expand_tasks": null,
+  "expand_limits": {
+   "max_children": 6,
+   "max_open_nodes": 10,
+   "min_open_nodes": 1
+  },
+  "probe_baselines": [
+   "statement"
+  ],
+  "probe_auto_approve": true,
+  "expand_auto_approve": false,
+  "controls": false,
+  "setup_fallback": false,
+  "require_accepted": true,
+  "fruitless_job_exits": 6,
+  "allow_engine_change": false
+ }
+}

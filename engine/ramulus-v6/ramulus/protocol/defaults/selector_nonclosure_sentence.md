@@ -1,0 +1,1 @@
+A result under extra hypotheses or in a restricted model does not close the campaign (Section 1). Record its precise scope and assess whether it constitutes material progress under Section 4.3.

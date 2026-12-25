@@ -1,0 +1,611 @@
+#!/usr/bin/env python3
+"""Validate persisted research control state; never assess mathematical truth.
+
+Run: python3 -B exploration_tree/verify_tree.py [--write-tree]
+Use --initializing only for the bootstrap checkpoint, while the tree holds only
+the administrative N0000 (RESEARCH_PROMPT.md, Section 9).
+
+The checks are the rejections of RESEARCH_PROMPT.md, Section 10, applied to the
+node format of Section 6, the check-report front matter of Section 7, and the
+selector contract of route_selection/README.md. Metadata uses plain
+scalar/block-list YAML or its JSON subset.
+"""
+
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import sys
+
+NODE_FIELDS = (
+    "node_id", "parent_id", "cross_dependencies", "status", "decision",
+    "backtrack_to", "termination_kind", "route_key", "claim_key",
+    "research_direction", "owner", "created_at_utc", "completed_at_utc",
+    "mathematical_verdict", "credibility", "evidence_paths",
+    "independent_check_paths", "check_owner", "selector_report_path",
+    "control_selector_report_path",
+)
+SECTION_HEADINGS = (
+    "Inherited facts", "Precise bounded claim",
+    "Structural distinction from siblings",
+    "Required sources and evidence paths",
+    "Acceptance criterion", "Rejection criterion",
+    "Global integration interface", "Independent check targets",
+    "Evidence bundle", "Result and obligation checklist",
+    "Retained and discarded assumptions",
+    "Control decision and justification",
+    "Untried alternatives or child claims",
+)
+CHECK_FIELDS = ("node_id", "checker", "constructor", "recommendation")
+DEPENDENCY_FIELDS = {"node_id", "result", "evidence_path"}
+RESEARCH_DIRECTIONS = {{slot:validator_direction_set}}
+CLOSURE_CLAIM_KEY = "{{slot:closure_claim_key}}"
+MAX_OPEN_NODES = {{slot:max_open_nodes_value}}
+NODE_ID = re.compile(r"N\d{4}")
+CHILD_IDENTITY = re.compile(r"/root/[^/\s`]+")
+REPORT_PATH = re.compile(r"route_selection/(S\d{4})/REPORT\.md")
+ACTIVE_DIRECTORIES = {"exploration_tree", "artifacts", "route_selection"}
+SCHEMATIC_PREFIXES = (
+    "artifacts/NXXXX/", "artifacts/Nxxxx/",
+    "route_selection/SXXXX/", "route_selection/Sxxxx/",
+)
+
+
+def unique_mapping(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate metadata key: {key}")
+        result[key] = value
+    return result
+
+
+def scalar(value):
+    if value in {"null", "[]", "true", "false"} or value.startswith('"'):
+        return json.loads(value)
+    if value.startswith("'") and value.endswith("'"):
+        return value[1:-1].replace("''", "'")
+    return value
+
+
+def metadata(raw):
+    if raw.lstrip().startswith("{"):
+        return json.loads(raw, object_pairs_hook=unique_mapping)
+    result, current, item = {}, None, None
+    for line in raw.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        match = re.fullmatch(r"([a-z_]+):(?: (.*))?", line)
+        if match:
+            key, value = match.groups()
+            if key in result:
+                raise ValueError(f"duplicate metadata key: {key}")
+            result[key] = [] if value is None else scalar(value)
+            current, item = result[key], None
+            continue
+        if line.startswith("  - ") and isinstance(current, list):
+            value = line[4:]
+            match = re.fullmatch(r"([a-z_]+): (.*)", value)
+            item = {match[1]: scalar(match[2])} if match else scalar(value)
+            current.append(item)
+            continue
+        match = re.fullmatch(r"    ([a-z_]+): (.*)", line)
+        if match and isinstance(item, dict):
+            if match[1] in item:
+                raise ValueError(f"duplicate dependency key: {match[1]}")
+            item[match[1]] = scalar(match[2])
+            continue
+        raise ValueError(f"unsupported metadata line; use JSON for complex values: {line}")
+    return result
+
+
+def front_matter(path):
+    match = re.match(r"\A---\n(.*?)\n---\n(.*)\Z", path.read_text(), re.S)
+    if not match:
+        raise ValueError("missing YAML front matter")
+    data = metadata(match[1])
+    if not isinstance(data, dict):
+        raise ValueError("front matter must be a mapping")
+    return data, match[2]
+
+
+def check_report(path):
+    data, _ = front_matter(path)
+    missing = [key for key in CHECK_FIELDS if key not in data]
+    if missing:
+        raise ValueError(f"front matter lacks {', '.join(missing)}")
+    if not all(isinstance(data[key], str) and data[key] for key in CHECK_FIELDS):
+        raise ValueError("front matter fields must be non-empty strings")
+    if data["recommendation"] not in {"CREDIBLE", "NOT_CREDIBLE"}:
+        raise ValueError("recommendation must be exactly CREDIBLE or NOT_CREDIBLE")
+    if data["checker"] == data["constructor"]:
+        raise ValueError("checker and constructor must differ")
+    return data
+
+
+def report_data(path):
+    match = re.match(r"\A```json[ \t]*\n(.*?)\n```", path.read_text(), re.S)
+    if not match:
+        raise ValueError(f"{path.parent.name}/{path.name} does not begin with a fenced json contract")
+    data = json.loads(match[1], object_pairs_hook=unique_mapping)
+    if not isinstance(data, dict) or not isinstance(data.get("control_recommendations"), list):
+        raise ValueError("selector contract lacks a control_recommendations list")
+    routes = data.get("candidate_routes", [])
+    if not isinstance(routes, list) or not all(isinstance(route, dict) for route in routes):
+        raise ValueError("selector candidate_routes must be a list of objects")
+    return data
+
+
+def sole_recommendation(report):
+    recommendations = report["control_recommendations"]
+    if len(recommendations) != 1 or not isinstance(recommendations[0], dict):
+        raise ValueError("selector report must give exactly one control recommendation")
+    return recommendations[0]
+
+
+def registry_section(registry, heading):
+    match = re.search(rf"^## {re.escape(heading)}[ \t]*\n(.*?)(?=^## |\Z)", registry, re.M | re.S)
+    return match[1] if match else ""
+
+
+def pending_root_selection(root, registry):
+    for selector_id in REPORT_PATH.findall(registry_section(registry, "Pending queue")):
+        directory = root / "route_selection" / selector_id
+        if not directory.is_dir():
+            continue
+        report = directory / "REPORT.md"
+        if not report.exists():
+            return True
+        try:
+            if sole_recommendation(report_data(report)).get("node_id") == "N0000":
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def has_cycle(graph):
+    active, done = set(), set()
+
+    def visit(node):
+        if node in active:
+            return True
+        if node in done:
+            return False
+        active.add(node)
+        if any(visit(other) for other in graph.get(node, [])):
+            return True
+        active.remove(node)
+        done.add(node)
+        return False
+
+    return any(visit(node) for node in graph)
+
+
+def markdown_link_targets(body):
+    body = re.sub(r"^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[ \t]*$", "", body, flags=re.M | re.S)
+    body = re.sub(r"^(?: {4}|\t).*$", "", body, flags=re.M)
+    body = re.sub(r"\$\$.*?\$\$|\\\[.*?\\\]|\\\(.*?\\\)", "", body, flags=re.S)
+    body = re.sub(r"(`+)[^`].*?\1|\$[^$\n]+\$", "", body)
+    for match in re.finditer(r"(?<![\w\\])\[[^\]\n]*\]\(([^)\n]*)\)", body):
+        parts = match[1].split()
+        if parts:
+            yield parts[0].strip("<>")
+
+
+def artifact_references(body, root):
+    root = root.resolve()
+    fence = None
+    shell_recipe = indented_recipe = False
+    generated, generated_dirs = set(), set()
+    output_pattern = r"(?:^|\s)--(?:output|out)(?:=|\s+)(\S+)"
+    output_dir_pattern = r"(?:^|\s)--output-dir(?:=|\s+)(\S+)"
+    lines = body.splitlines()
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        if fence is None:
+            if indented_recipe and line.strip() and not line.startswith(("    ", "\t")):
+                indented_recipe = shell_recipe = False
+                generated.clear()
+                generated_dirs.clear()
+            elif not indented_recipe and re.match(r"^(?: {4}|\t)(?:[A-Z_]+=\S+ )*python3?\b", line):
+                indented_recipe = shell_recipe = True
+                generated.clear()
+                generated_dirs.clear()
+        marker = re.match(r"^\s*(`{3,}|~{3,})(.*)$", line)
+        if marker:
+            if fence is None:
+                fence = marker[1][0]
+                shell_recipe = marker[2].strip() in {"sh", "shell", "bash", "zsh", "console"}
+            elif marker[1][0] == fence and not marker[2].strip():
+                fence = None
+                shell_recipe = False
+            generated.clear()
+            generated_dirs.clear()
+            continue
+        while (
+            shell_recipe
+            and re.search(r"(?<!\\)(?:\\\\)*\\$", line.rstrip())
+            and index < len(lines)
+            and not re.match(r"^\s*(`{3,}|~{3,})", lines[index])
+            and (fence is not None or lines[index].startswith(("    ", "\t")))
+        ):
+            line = line.rstrip()[:-1] + " " + lines[index].lstrip()
+            index += 1
+        if re.search(r"\b(?:Assigned|Planned) output\b", line):
+            continue
+        outputs = {match[1].strip("\"'") for match in re.finditer(output_pattern, line)}
+        output_dirs = {match[1].strip("\"'").rstrip("/") for match in re.finditer(output_dir_pattern, line)}
+        line = re.sub(output_dir_pattern, "", re.sub(output_pattern, "", line))
+        for value in re.findall(r"(?<![\w/])((?:artifacts|route_selection)/[\w./-]+\.[A-Za-z0-9_]+)", line):
+            if value.startswith(SCHEMATIC_PREFIXES):
+                continue
+            if shell_recipe:
+                resolved = (root / value).resolve()
+                inside_output_dir = any(
+                    value.startswith(directory + "/")
+                    and resolved.is_relative_to((root / directory).resolve())
+                    for directory in generated_dirs
+                )
+                if resolved.is_relative_to(root) and (value in generated or inside_output_dir):
+                    continue
+            yield value
+        if shell_recipe:
+            generated.update(outputs)
+            generated_dirs.update(output_dirs)
+
+
+def exact_closure_node(registry, nodes, fail):
+    entries = re.findall(r"^Exact closure node: (.*)$", registry, re.M)
+    if not entries or entries == ["none."]:
+        return None
+    if len(entries) != 1 or not re.fullmatch(r"N\d{4}\.", entries[0]):
+        fail("registry", "use one Exact closure node: NXXXX. entry, or none.")
+        return None
+    node_id = entries[0][:-1]
+    data = nodes.get(node_id, {})
+    if (data.get("status") != "COMPLETED"
+            or data.get("claim_key") != CLOSURE_CLAIM_KEY
+            or data.get("mathematical_verdict") != "PROVED"
+            or data.get("credibility") != "CREDIBLE"
+            or data.get("root_contract_exception")
+            or not data.get("evidence_paths")
+            or not data.get("independent_check_paths")):
+        fail("registry", f"exact closure needs a COMPLETED + PROVED + CREDIBLE {CLOSURE_CLAIM_KEY} node with evidence and an independent check")
+        return None
+    return node_id
+
+
+def validate(root, initializing=False):
+    root = Path(root).resolve()
+    errors, nodes = [], {}
+    inspected = set()
+
+    def fail(node_id, message):
+        errors.append(f"{node_id}: {message}")
+
+    def referenced(node_id, value):
+        if not isinstance(value, str) or not value:
+            fail(node_id, f"invalid referenced path {value!r}")
+            return None
+        path = (root / value).resolve()
+        if not path.is_relative_to(root):
+            fail(node_id, f"reference leaves workspace: {value}")
+            return None
+        if not path.is_file():
+            fail(node_id, f"missing referenced file: {value}")
+            return None
+        parts = path.relative_to(root).parts
+        if path.suffix == ".md" and parts[0] in ACTIVE_DIRECTORIES and path not in inspected:
+            inspected.add(path)
+            markdown_references(node_id, path, path.read_text())
+        return path
+
+    def markdown_references(node_id, path, body):
+        for value in markdown_link_targets(body):
+            if "://" in value or value.startswith(("#", "mailto:")):
+                continue
+            target = (path.parent / value.split("#")[0]).resolve()
+            if not target.is_relative_to(root):
+                fail(node_id, f"external Markdown reference in {path.name}: {value}")
+            elif value.split("#")[0].endswith("/") or target.is_dir():
+                if not target.is_dir():
+                    fail(node_id, f"missing referenced directory: {value}")
+            else:
+                referenced(node_id, str(target.relative_to(root)))
+        for value in artifact_references(body, root):
+            referenced(node_id, value)
+
+    def selector_report(node_id, value):
+        if not isinstance(value, str) or not REPORT_PATH.fullmatch(value):
+            fail(node_id, f"selector report path must be route_selection/SXXXX/REPORT.md: {value!r}")
+            return None
+        path = referenced(node_id, value)
+        if path is None:
+            return None
+        try:
+            return report_data(path)
+        except ValueError as exc:
+            fail(node_id, f"invalid selector report {value}: {exc}")
+            return None
+
+    registry_path = root / "RESEARCH_REGISTRY.md"
+    registry = registry_path.read_text() if registry_path.is_file() else ""
+    if not registry_path.is_file():
+        fail("registry", "missing RESEARCH_REGISTRY.md")
+
+    for path in sorted((root / "exploration_tree/nodes").glob("*.md")):
+        try:
+            data, body = front_matter(path)
+        except ValueError as exc:
+            fail(path.name, str(exc))
+            continue
+        node_id = data.get("node_id")
+        if not isinstance(node_id, str) or not NODE_ID.fullmatch(node_id):
+            fail(path.name, "invalid node ID")
+            continue
+        if node_id in nodes:
+            fail(node_id, "duplicate ID")
+        if path.stem != node_id:
+            fail(node_id, "filename differs from node ID")
+        nodes[node_id] = data
+        for key in NODE_FIELDS:
+            if key not in data:
+                fail(node_id, f"missing field {key}")
+        if not re.search(r"^# Claim\n", body, re.M):
+            fail(node_id, "missing heading Claim")
+        for heading in SECTION_HEADINGS:
+            if not re.search(rf"^## {re.escape(heading)}\n", body, re.M):
+                fail(node_id, f"missing section {heading}")
+        inspected.add(path.resolve())
+        markdown_references(node_id, path, body)
+
+    if [node_id for node_id, data in nodes.items() if data.get("parent_id") is None] != ["N0000"]:
+        fail("tree", "exactly one root N0000 is required")
+    children = {node_id: [] for node_id in nodes}
+    graph = {node_id: [] for node_id in nodes}
+    for node_id, data in nodes.items():
+        parent = data.get("parent_id")
+        if parent is not None:
+            if parent not in nodes:
+                fail(node_id, f"missing parent {parent}")
+            else:
+                children[parent].append(node_id)
+                graph[node_id].append(parent)
+        dependencies = data.get("cross_dependencies", [])
+        if not isinstance(dependencies, list):
+            fail(node_id, "cross_dependencies must be a list")
+            dependencies = []
+        for dependency in dependencies:
+            if not isinstance(dependency, dict):
+                fail(node_id, "cross-dependency must be a mapping")
+                continue
+            if set(dependency) != DEPENDENCY_FIELDS:
+                fail(node_id, "cross-dependency records exactly node_id, result, and evidence_path")
+            source = dependency.get("node_id")
+            if source not in nodes:
+                fail(node_id, f"missing cross-dependency {source}")
+            else:
+                graph[node_id].append(source)
+                if (nodes[source].get("status"), nodes[source].get("credibility")) != ("COMPLETED", "CREDIBLE"):
+                    fail(node_id, f"dependency {source} is not COMPLETED + CREDIBLE")
+                if dependency.get("evidence_path") not in nodes[source].get("evidence_paths", []):
+                    fail(node_id, f"dependency evidence is not registered in {source}")
+            if not dependency.get("result"):
+                fail(node_id, "cross-dependency lacks exact imported result")
+            referenced(node_id, dependency.get("evidence_path"))
+    if has_cycle(graph):
+        fail("tree", "parent or dependency cycle")
+
+    open_nodes = []
+    authorized_by = Counter()
+    for node_id, data in nodes.items():
+        status, decision = data.get("status"), data.get("decision")
+        credibility = data.get("credibility")
+        administrative = data.get("root_contract_exception") is True
+        if administrative and node_id != "N0000":
+            fail(node_id, "root_contract_exception is reserved for N0000")
+            administrative = False
+        if status not in {"OPEN", "COMPLETED"}:
+            fail(node_id, "invalid status")
+        if credibility not in {"CREDIBLE", "NOT_CREDIBLE"}:
+            fail(node_id, "invalid credibility")
+        if data.get("mathematical_verdict") not in {"PROVED", "REFUTED", "UNRESOLVED"}:
+            fail(node_id, "invalid mathematical verdict")
+        if data.get("research_direction") not in RESEARCH_DIRECTIONS:
+            fail(node_id, "invalid research_direction")
+        if node_id == "N0000":
+            if (status, decision) != ("COMPLETED", "EXPAND"):
+                fail(node_id, "the administrative root is always COMPLETED with decision EXPAND")
+            if data.get("owner") != "root" and not CHILD_IDENTITY.fullmatch(str(data.get("owner"))):
+                fail(node_id, "owner must be root or a /root/child_name identity")
+        elif not initializing and not CHILD_IDENTITY.fullmatch(str(data.get("owner"))):
+            fail(node_id, "mathematical node needs a child owner /root/child_name")
+        check_owner = data.get("check_owner")
+        if check_owner is not None and not CHILD_IDENTITY.fullmatch(str(check_owner)):
+            fail(node_id, "check_owner must be null or a /root/child_name identity")
+        if status == "OPEN":
+            open_nodes.append(node_id)
+            if children[node_id] or decision is not None or data.get("completed_at_utc") is not None:
+                fail(node_id, "open node must be a leaf without decision or completion time")
+        if status == "COMPLETED":
+            if decision not in {"EXPAND", "TERMINATE", "BACKTRACK"}:
+                fail(node_id, "completed node needs exactly one valid decision")
+            if credibility != "CREDIBLE" and not administrative:
+                fail(node_id, "completed node is NOT_CREDIBLE")
+            if not data.get("completed_at_utc"):
+                fail(node_id, "completed node lacks completion time")
+            if decision == "EXPAND" and not children[node_id] and not (administrative and initializing):
+                fail(node_id, "EXPAND node has no child")
+            if decision in {"TERMINATE", "BACKTRACK"} and children[node_id]:
+                fail(node_id, f"{decision} node has children")
+        if decision == "TERMINATE":
+            if data.get("termination_kind") not in {"REFUTED", "DOMINATED", "EXHAUSTED"}:
+                fail(node_id, "TERMINATE needs a valid termination_kind")
+        elif data.get("termination_kind") is not None:
+            fail(node_id, "termination_kind is only valid for TERMINATE")
+        if decision == "BACKTRACK":
+            ancestors, current = set(), data.get("parent_id")
+            while current in nodes and current not in ancestors:
+                ancestors.add(current)
+                current = nodes[current].get("parent_id")
+            if data.get("backtrack_to") not in ancestors:
+                fail(node_id, "BACKTRACK target is not an ancestor")
+        elif data.get("backtrack_to") is not None:
+            fail(node_id, "backtrack_to is only valid for BACKTRACK")
+
+        for field in ("evidence_paths", "independent_check_paths"):
+            values = data.get(field, [])
+            if not isinstance(values, list):
+                fail(node_id, f"{field} must be a list")
+                data[field] = []
+                continue
+            for value in values:
+                referenced(node_id, value)
+        checks = []
+        for value in data.get("independent_check_paths", []):
+            if not isinstance(value, str) or not value.startswith(f"artifacts/{node_id}/check/"):
+                fail(node_id, f"check report must be under artifacts/{node_id}/check/: {value!r}")
+                continue
+            path = (root / value).resolve()
+            if not path.is_file():
+                continue
+            try:
+                check = check_report(path)
+            except ValueError as exc:
+                fail(node_id, f"invalid check report {value}: {exc}")
+                continue
+            if check["node_id"] != node_id:
+                fail(node_id, f"check report {value} is for {check['node_id']}")
+            checks.append(check)
+        if credibility == "CREDIBLE" and not administrative:
+            if not data.get("evidence_paths") or not data.get("independent_check_paths"):
+                fail(node_id, "new CREDIBLE result needs evidence and independent check report")
+            if not check_owner or check_owner == data.get("owner"):
+                fail(node_id, "new CREDIBLE result needs a check_owner that differs from owner")
+            current = checks[-1] if len(checks) == len(data.get("independent_check_paths", [])) and checks else None
+            if current is None or (current["recommendation"], current["checker"], current["constructor"]) != (
+                    "CREDIBLE", check_owner, data.get("owner")):
+                fail(node_id, "the current check report must recommend CREDIBLE, with checker equal to check_owner and constructor equal to owner")
+
+        reports = {}
+        for field in ("selector_report_path", "control_selector_report_path"):
+            if data.get(field) is not None:
+                reports[field] = selector_report(node_id, data[field])
+        if not administrative and not initializing:
+            if not data.get("selector_report_path"):
+                fail(node_id, "investigation lacks selector recommendation")
+            elif reports.get("selector_report_path"):
+                report = reports["selector_report_path"]
+                authorized_by[data["selector_report_path"]] += 1
+                try:
+                    recommendation = sole_recommendation(report)
+                    authorized_parent = (recommendation.get("backtrack_to")
+                                         if recommendation.get("decision") == "BACKTRACK"
+                                         else recommendation.get("node_id"))
+                    if recommendation.get("decision") not in {"EXPAND", "BACKTRACK"} or authorized_parent != data.get("parent_id"):
+                        fail(node_id, "selector scope and decision do not authorize this parent")
+                except ValueError as exc:
+                    fail(node_id, str(exc))
+                routes = report.get("candidate_routes", [])
+                if len(routes) != 1:
+                    fail(node_id, "authorizing selector report must contain exactly one route")
+                if not any(route.get("route_key") == data.get("route_key") and route.get("proposed_parent") == data.get("parent_id") for route in routes):
+                    fail(node_id, "route and parent are not recommended by selector")
+            if status == "COMPLETED":
+                if not data.get("control_selector_report_path"):
+                    fail(node_id, "completed node lacks control_selector_report_path")
+                elif reports.get("control_selector_report_path"):
+                    report = reports["control_selector_report_path"]
+                    try:
+                        recommendation = sole_recommendation(report)
+                    except ValueError as exc:
+                        fail(node_id, str(exc))
+                        recommendation = None
+                    if recommendation is not None:
+                        if recommendation.get("node_id") != node_id:
+                            fail(node_id, "completion report must recommend for this node only")
+                        elif any(recommendation.get(key) != data.get(key) for key in ("decision", "backtrack_to", "termination_kind")):
+                            fail(node_id, "control decision differs from selector recommendation")
+                    routes = report.get("candidate_routes", [])
+                    if decision == "TERMINATE" and routes:
+                        fail(node_id, "TERMINATE report has a route")
+                    if decision in {"EXPAND", "BACKTRACK"}:
+                        if len(routes) != 1:
+                            fail(node_id, "control report must contain exactly one child or replacement route")
+                        for route in routes:
+                            if not any(other.get("route_key") == route.get("route_key")
+                                       and other.get("parent_id") == route.get("proposed_parent")
+                                       and other.get("selector_report_path") == data.get("control_selector_report_path")
+                                       for other in nodes.values()):
+                                fail(node_id, "recommended child or replacement was not created")
+    for value, count in authorized_by.items():
+        if count > 1:
+            fail("tree", f"one selector route authorizes {count} nodes: {value}")
+
+    if len(open_nodes) > MAX_OPEN_NODES:
+        fail("tree", f"more than {MAX_OPEN_NODES} open frontier nodes")
+    closure = exact_closure_node(registry, nodes, fail)
+    if not open_nodes and not initializing and not closure and not pending_root_selection(root, registry):
+        fail("tree", "no open frontier before accepted closure, and no pending route selection for N0000")
+    if "Campaign: **COMPLETED**" in registry and not closure:
+        fail("registry", "completed campaign lacks accepted closure")
+    for key in ("claim_key", "route_key"):
+        for value, count in Counter(nodes[node_id].get(key) for node_id in open_nodes).items():
+            if count > 1:
+                fail("tree", f"duplicate active {key}: {value}; encode material distinction explicitly")
+    return nodes, children, errors
+
+
+def render_tree(nodes, children):
+    lines = ["# Exploration tree", "", "Derived from authoritative node files by `verify_tree.py`. Focus labels are soft hints; every route remains eligible.", ""]
+
+    def visit(node_id, depth):
+        data = nodes[node_id]
+        state = " / ".join(
+            [str(data.get("status")), str(data.get("decision")),
+             f"focus={data.get('research_direction')}",
+             str(data.get("mathematical_verdict")), str(data.get("credibility"))]
+        )
+        lines.append(f"{'  ' * depth}- [{node_id}](nodes/{node_id}.md) — {state}; {data.get('route_key')}")
+        for child in sorted(children[node_id]):
+            visit(child, depth + 1)
+
+    if "N0000" in nodes:
+        visit("N0000", 0)
+    lines += ["", "Open frontier:", ""]
+    for node_id, data in sorted(nodes.items()):
+        if data.get("status") == "OPEN":
+            lines.append(f"- [{node_id}](nodes/{node_id}.md): focus {data.get('research_direction')}; {data.get('claim_key')}; constructor `{data.get('owner')}`.")
+    if not any(data.get("status") == "OPEN" for data in nodes.values()):
+        if set(nodes) == {"N0000"}:
+            lines.append("No OPEN frontier. Awaiting the first route-selector report for N0000.")
+        else:
+            lines.append("No OPEN frontier. See the registry for the accepted closure or the pending route selection for N0000.")
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--initializing", action="store_true", help="bootstrap checkpoint: only N0000 exists")
+    parser.add_argument("--write-tree", action="store_true", help="regenerate exploration_tree/TREE.md")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    nodes, children, errors = validate(root, args.initializing)
+    if errors:
+        print("INVALID research tree:", file=sys.stderr)
+        for error in errors:
+            print(f"- {error}", file=sys.stderr)
+        return 1
+    if args.write_tree:
+        (root / "exploration_tree/TREE.md").write_text(render_tree(nodes, children))
+    open_count = sum(data.get("status") == "OPEN" for data in nodes.values())
+    print(f"VALID: {len(nodes)} nodes; {open_count} open frontier nodes" + (" (initialization mode)" if args.initializing else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,65 @@
+# Route-selector output contract
+
+Each route-selection assignment uses a fresh sequential directory `SXXXX/` and must write `SXXXX/REPORT.md`; never overwrite an earlier report. Optional code and payloads may be placed below that same directory only.
+
+The selector reads the current registry, tree, relevant open-node artifacts, recent blockers, and the papers under `references/` that its decision relies on. It may do preliminary derivations, targeted literature reading, small exact or exploratory computations, and focused counterexample searches. All of that is discovery material and is `NOT_CREDIBLE`.
+
+Each report handles one target node and must contain exactly one control recommendation for that node. `EXPAND` or `BACKTRACK` must include exactly one route in the same report, while `TERMINATE` has no route. Other candidates you considered go under `rejected_candidates`, each with a one-line reason. The route states the content required by Section 4.3 — the bounded question with explicit quantifiers, the observable outcome that answers it, the proposed interface, and the evidence obligations — recorded in the fields below and in the report body. The construction child formalizes the task in its artifact before investigating; if the task cannot be maintained with its stated quantifiers or scope, it records that finding as its result and does not silently change the claim or scope. A route may address an intermediate sub-obligation and need not improve the accepted bounds or complete the full objective. `research_direction` is a soft index only; it does not restrict sources, citations, cross-dependencies, or route eligibility. Multiple selectors may run in parallel.
+
+Every route must meet the closure-link and support requirements of Section 4.3; record the closure link in `closure_link` and the supporting analysis in the report body.
+
+`TERMINATE` closes the whole route up to the nearest ancestor that still has other open work (Section 4.3): before recommending it, check every ancestor on the route for alternatives and recommend `BACKTRACK` if an alternative satisfies that section's `BACKTRACK` and support requirements. A `TERMINATE` rationale names the ancestors the closure reaches and the single ground (`REFUTED`, `DOMINATED`, or `EXHAUSTED`) with the evidence Section 4.3 requires.
+
+`REPORT.md` begins with this contract as a fenced `json` block (the validator parses it with Python's standard library); explanatory Markdown may follow:
+
+```json
+{
+  "selector_id": "SXXXX",
+  "scope_snapshot": "...",
+  "control_recommendations": [
+    {
+      "node_id": "NXXXX",
+      "decision": "EXPAND | TERMINATE | BACKTRACK",
+      "review_result": null,
+      "trial_condition": null,
+      "trial_result": null,
+      "backtrack_to": "NXXXX or null",
+      "termination_kind": "REFUTED | DOMINATED | EXHAUSTED or null",{{slot:sys_recommendation_fields}}
+      "rationale": "...",
+      "route_keys": ["..."]
+    }
+  ],
+  "candidate_routes": [
+    {
+      "route_key": "...",
+      "proposed_parent": "NXXXX",
+      "research_direction": "{{slot:direction_enum_bar}}",
+      "falsifiable_next_question": "...",
+      "provisional_possible_interface": "...",
+      "main_known_gap": "...",{{slot:sys_route_fields}}
+      "closure_link": {
+        "target_gap": "...",{{slot:sys_closure_fields}}
+        "next_result": "...",
+        "use_in_closure": "..."
+      }
+    }
+  ],
+  "rejected_candidates": [
+    {"candidate": "...", "reason": "..."}
+  ],
+  "limitations": "..."
+}
+```
+
+Write one concrete value for each field (JSON `null` where the field does not apply). This serialization convention adds no mathematical requirements and does not make selector reports evidence.{{slot:sys_contract_notes}}
+
+**Review fields.** Follow `selection_mode` on the assignment card. The engine validates the recommendation against that mode. Do not copy `selection_mode` or `route_position` into the report. Include the three fields below in the single control recommendation, using JSON `null` for every inapplicable field.
+
+- `ROOT` — Set all three to `null`.{{slot:sys_root_contract_notes}}
+- `NORMAL` — Set all three to `null`.
+- `REVIEW` — Set `review_result` to `ADVANCED` if the last {{slot:review_interval}} nodes materially advanced the route's original objective as assessed in Section 4.3, or `STALLED` otherwise. Supply a nonempty, checkable `trial_condition` exactly when recommending `EXPAND` with `STALLED`. The applied report fixes the condition for the child it creates. Set `trial_result` to `null`.
+- `FOLLOW_UP` — Set only `trial_result`. Use `MET` if the checked conclusions establish the original condition, `NOT_MET` if they disprove it, and `UNRESOLVED` if they do neither.
+
+The selector must not create exploration-tree nodes, edit `TREE.md`, `RESEARCH_REGISTRY.md`, node files, or formal node artifacts, create descendants, update an incumbent, or certify a result. Its report concerns one target node and gives exactly one control recommendation for that node; `control_recommendations: []` is invalid. Apply the decision criteria of Section 4.3. The root only records and applies that recommendation and creates the listed fresh construction assignments; each construction child independently formalizes and investigates its route.
+
+A refutation or obstruction for {{slot:selector_scope_examples}} applies only within its proved scope; do not infer that it refutes or exhausts the entire method. {{slot:selector_nonclosure_sentence}}

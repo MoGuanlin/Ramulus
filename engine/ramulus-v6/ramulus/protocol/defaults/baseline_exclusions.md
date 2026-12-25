@@ -1,0 +1,1 @@
+A result that a baseline paper only cites or remarks on without proof is not baseline. The main results of a baseline paper are accepted as stated, including whatever cited results their proofs use; this does not make those cited results available to new nodes on their own.

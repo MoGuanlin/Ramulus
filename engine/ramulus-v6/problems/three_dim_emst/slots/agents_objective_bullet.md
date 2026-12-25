@@ -1,0 +1,1 @@
+- The objective is to compute the exact Euclidean minimum spanning tree of $n$ arbitrary real-coordinate points in $\mathbb{R}^3$ in $O(n\operatorname{polylog}n)$ expected time on a real-RAM model, or unconditionally prove that no exact algorithm on the real-RAM model can attain $o(n^{1+\delta})$ worst-input expected time for some explicit $\delta>0$ (Section 1).

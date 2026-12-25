@@ -1,0 +1,1 @@
+a restricted class of objects, a local inequality, or case decomposition

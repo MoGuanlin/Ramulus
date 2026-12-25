@@ -1,0 +1,1 @@
+an algorithmic construction with complexity analysis, a lower-bound proof, a reduction, or a structural result

@@ -1,0 +1,1 @@
+a mathematical conjecture, proof strategy, construction approach, or reduction

@@ -1,0 +1,8 @@
+runs/
+config/secrets.env
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+topics/*/setup/codex_home/
+topics/*/setup/tmp/
