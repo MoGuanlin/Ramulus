@@ -8,14 +8,14 @@
 [![Dependencies](https://img.shields.io/badge/runtime%20dependencies-stdlib%20only-2ea44f)](#prerequisites)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-[Overview](#overview) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Topic Packs](#topic-packs) · [Configuration](#configuration) · [Repository Layout](#repository-layout)
+[Overview](#overview) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Topic Packs](#topic-packs) · [Configuration](#configuration) · [Repository Layout](#repository-layout) · [Proofs](delaunay-stretch-factor/README.md)
 
 </div>
 
 ---
 
-> [!IMPORTANT]
-> **Paper Proofs Update:** The mathematical proofs referenced in our paper are currently being organized and will be uploaded within a week.
+> [!NOTE]
+> **Paper Proofs & Verification:** The two complete proofs of the exact worst-case stretch factor of planar Delaunay triangulations ($U_\ast = 1.5934986\ldots$), together with the problem statements and interval-arithmetic verification programs referenced in our paper, are available in [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md).
 
 ## Overview
 
@@ -197,6 +197,7 @@ Ramulus/
 ├── engine/
 │   ├── ENGINE.json           # Bundled engine metadata and integrity hash
 │   └── ramulus-v6/           # Standalone protocol-enforcing research-tree engine
+├── delaunay-stretch-factor/  # Complete proofs, problem statements, and verification programs
 └── LICENSE                   # Apache License 2.0
 ```
 
