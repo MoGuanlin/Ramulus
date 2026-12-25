@@ -8,7 +8,7 @@ The stretch factor of planar Delaunay triangulations is U\* = 1.5934986..., the 
 |---|---|
 | `proofs/` | The proof through chains of disks, `proof_chains.pdf` (101 pages), and the direct proof, `proof_direct.pdf` (115 pages), with their LaTeX sources |
 | `verification/` | The programs and the files that they read |
-| `problems/` | The statements of the problems: `problem_chains.md` and `problem_earlier.md` for the proof through chains of disks, and `problem_direct.md` for the direct proof |
+| `problems/` | The statements of the problems: `problem_chains.md` and `problem_earlier.md` for the proof through chains of disks, `problem_direct.md` for the direct proof, and `references.md` listing the published references provided to the campaigns |
 
 In both documents the exact value is Theorem 1.1. Theorem 1.2 of `proof_direct.pdf` shows that no finite point set attains it.
 

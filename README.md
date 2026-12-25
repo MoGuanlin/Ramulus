@@ -2,20 +2,24 @@
 
 # Ramulus
 
-**A Dual-Loop Multi-Agent System for Automated Research Problem Formulation and Structured Mathematical Investigation**
+**A Multi-Agent System for Sustained Research, from First Idea to Closure**
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.41435-b31b1b.svg)](https://arxiv.org/abs/2612.41435)
 [![Python](https://img.shields.io/badge/python-%E2%89%A5%203.10-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Dependencies](https://img.shields.io/badge/runtime%20dependencies-stdlib%20only-2ea44f)](#prerequisites)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-[Overview](#overview) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Topic Packs](#topic-packs) · [Configuration](#configuration) · [Repository Layout](#repository-layout) · [Proofs](delaunay-stretch-factor/README.md)
+[Overview](#overview) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Topic Packs](#topic-packs) · [Configuration](#configuration) · [Repository Layout](#repository-layout) · [Proofs](delaunay-stretch-factor/README.md) · [Citation](#citation)
 
 </div>
 
 ---
 
 > [!NOTE]
-> **Paper Proofs & Verification:** The two complete proofs of the exact worst-case stretch factor of planar Delaunay triangulations ($U_\ast = 1.5934986\ldots$), together with the problem statements and interval-arithmetic verification programs referenced in our paper, are available in [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md).
+> **Paper Proofs & Verification:** Complete proofs of the exact worst-case stretch factor of planar Delaunay triangulations ($U_\ast = 1.5934986\ldots$), problem statements, and interval-arithmetic verification programs:
+> - **One-click download (proofs + verification pack, ZIP):** [delaunay-stretch-factor.zip](https://github.com/MoGuanlin/Ramulus/releases/download/proofs-v1/delaunay-stretch-factor.zip)
+> - **Direct PDF downloads:** [proof_chains.pdf](https://github.com/MoGuanlin/Ramulus/releases/download/proofs-v1/proof_chains.pdf) · [proof_direct.pdf](https://github.com/MoGuanlin/Ramulus/releases/download/proofs-v1/proof_direct.pdf)
+> - **Browse files & run instructions:** [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md)
 
 ## Overview
 
@@ -35,25 +39,30 @@
 ## Architecture
 
 ```mermaid
-flowchart TB
-    subgraph OUTER ["Outer Loop (qloop)"]
-        TP["Topic Pack<br/>(brief.md · topic.md · domain.md · controls/)"] --> PROP["Proposer<br/>Survey → Screen → Sharpen"]
-        PROP --> SCOUT["Literature Scout"]
-        SCOUT --> EXP["Preliminary Exploration<br/>(Single Explorer and/or Inner Probe)"]
-        EXP --> VER["Independent Verification<br/>Checker + Auditor"]
-        VER --> JUDGES["Multi-Judge Panel<br/>Impact · Novelty · Feasibility · Referee"]
-        JUDGES --> LB["Leaderboard, Findings &<br/>Human Review / Calibration"]
+flowchart LR
+    subgraph OUTER ["Outer Loop (qloop) — Question Formulation & Judging"]
+        direction TB
+        TP["Topic Pack<br/>brief.md · topic.md · domain.md · controls/"]
+        PROP["Proposer & Literature Scout<br/>Survey → Screen → Sharpen"]
+        EXP["Preliminary Exploration<br/>Single Explorer & Bounded Probe"]
+        VER["Independent Verification<br/>Checker + Second-Stage Auditor"]
+        JUDGES["Multi-Judge Panel<br/>Impact · Novelty · Feasibility · Referee"]
+        LB["Leaderboard & Human Review<br/>Scored Questions → Selected Problem"]
+        TP --> PROP --> EXP --> VER --> JUDGES --> LB
     end
 
-    subgraph INNER ["Inner Engine (engine/ramulus-v6)"]
-        ROOT["Root Orchestrator<br/>(Read-Only Sandbox)"] --> MCP["Role-Gated MCP Gateway"]
-        MCP --> ENG["Transactional Engine<br/>(Single Writer · Content Ledger · Audit Log)"]
-        ENG --> CHILDREN["Fresh Single-Task Child Agents<br/>problem_setup · route_selector · constructor · checker"]
-        CHILDREN --> MCP
+    subgraph INNER ["Inner Engine (engine/ramulus-v6) — Research Tree"]
+        direction TB
+        ROOT["Root Orchestrator<br/>Schedules Tasks · Read-Only Sandbox"]
+        CHILDREN["Fresh Single-Task Agents<br/>problem_setup · route_selector · constructor · checker"]
+        MCP["Role-Gated MCP Gateway<br/>Fixed Tools & Write Permissions"]
+        ENG["Transactional Engine<br/>Single Writer · Content Ledger · Audit Log"]
+        TREE["Research Tree<br/>Verified Claims · Routes · Closure Condition"]
+        ROOT --> CHILDREN --> MCP --> ENG --> TREE
+        TREE -. "Read-Only" .-> CHILDREN
     end
 
-    EXP -. "Bounded Probe" .-> INNER
-    LB -. "Full Expansion (expand)" .-> INNER
+    OUTER -. "Bounded Probe &<br/>Full Expansion (expand)" .-> INNER
 ```
 
 ## Prerequisites
@@ -199,6 +208,22 @@ Ramulus/
 │   └── ramulus-v6/           # Standalone protocol-enforcing research-tree engine
 ├── delaunay-stretch-factor/  # Complete proofs, problem statements, and verification programs
 └── LICENSE                   # Apache License 2.0
+```
+
+## Citation
+
+If you find Ramulus or the proofs useful in your research, please cite:
+
+```bibtex
+@misc{mo2026ramulus,
+  title={Ramulus: A Multi-Agent System for Sustained Research, from First Idea to Closure},
+  author={Guanlin Mo and Kangke Cheng and Hu Ding},
+  year={2026},
+  eprint={2612.41435},
+  archivePrefix={arXiv},
+  primaryClass={cs.AI},
+  url={https://arxiv.org/abs/2612.41435}
+}
 ```
 
 ## License
