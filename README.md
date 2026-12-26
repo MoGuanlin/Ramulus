@@ -1,292 +1,208 @@
-<div align="center">
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <img src="assets/banner-light.svg" width="100%" alt="Ramulus: a multi-agent system for sustained research, from first idea to closure">
+  </picture>
+</h1>
 
-# Ramulus
-
-**A Multi-Agent System for Sustained Research, from First Idea to Closure**
-
-[![arXiv](https://img.shields.io/badge/arXiv-2612.41435-b31b1b.svg)](https://arxiv.org/abs/2612.41435)
-[![CI](https://github.com/MoGuanlin/Ramulus/actions/workflows/ci.yml/badge.svg)](https://github.com/MoGuanlin/Ramulus/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/MoGuanlin/Ramulus?label=release)](https://github.com/MoGuanlin/Ramulus/releases/tag/v1.0)
-[![Python](https://img.shields.io/badge/python-%E2%89%A5%203.10-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Dependencies](https://img.shields.io/badge/runtime%20dependencies-stdlib%20only-2ea44f)](#prerequisites)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-
-[Overview](#overview) · [Paper-to-Repo Map](#paper-to-repository-map) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Topic Packs](#topic-packs) · [Configuration](#configuration) · [Proofs](delaunay-stretch-factor/README.md) · [Citation](#citation)
-
-</div>
-
----
-
-> [!NOTE]
-> **One-Click Downloads (Code, Proofs & Verification):**
-> - **Ramulus system code and proofs (ZIP, 7.5 MB):** [Ramulus-main.zip](https://github.com/MoGuanlin/Ramulus/archive/refs/heads/main.zip)
-> - **Delaunay proofs + verification pack (ZIP, 6.2 MB):** [delaunay-stretch-factor.zip](https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/delaunay-stretch-factor.zip)
-> - **Direct PDF downloads:** [proof_chains.pdf](https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/proof_chains.pdf) (101 pp.) · [proof_direct.pdf](https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/proof_direct.pdf) (115 pp.)
-> - **Browse proofs & verification instructions:** [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md) (complete proofs of $C_D = U_\ast = 1.5934986\ldots$, problem statements, published references index, and 14 machine-checked verification programs)
-
-## Overview
+<table align="center">
+  <tr>
+    <th align="left">Paper</th>
+    <td><a href="https://arxiv.org/abs/2612.41435">arXiv:2612.41435</a> · <a href="https://arxiv.org/pdf/2612.41435">PDF</a></td>
+  </tr>
+  <tr>
+    <th align="left">Code</th>
+    <td><a href="https://github.com/MoGuanlin/Ramulus/archive/refs/heads/main.zip">The whole repository</a> (ZIP,&nbsp;7&nbsp;MB)</td>
+  </tr>
+  <tr>
+    <th align="left">Proofs</th>
+    <td>
+      <a href="https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/proof_chains.pdf">First proof</a> (PDF,&nbsp;101&nbsp;pages)<br>
+      <a href="https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/proof_direct.pdf">Second proof</a> (PDF,&nbsp;115&nbsp;pages)<br>
+      <a href="https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/delaunay-stretch-factor.zip">Both proofs with LaTeX sources and verification programs</a> (ZIP,&nbsp;6&nbsp;MB)
+    </td>
+  </tr>
+</table>
 
 <p align="center">
-  <img src="assets/overview_pipeline.png" alt="Overview of Ramulus from posing research questions to closing long-open problems on a research tree" width="92%">
+  <a href="https://github.com/MoGuanlin/Ramulus/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/MoGuanlin/Ramulus/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/MoGuanlin/Ramulus/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MoGuanlin/Ramulus?label=release"></a>
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
 </p>
-<p align="center">
-  <em>Figure 1 from <a href="https://arxiv.org/abs/2612.41435">arXiv:2612.41435</a>: Ramulus poses research questions from a topic (outer loop) and executes long-horizon campaigns on a protocol-enforced research tree toward closure (inner engine).</em>
-</p>
-
-**Ramulus** is a two-layer multi-agent research system designed to formulate high-impact research problems, probe them rigorously, and carry selected problems through structured, verifiable investigation:
-
-1. **Outer Loop (`qloop`) — Question Formulation, Triage & Evaluation**
-   - Runs parallel question loops on any research domain defined by a modular **Topic Pack** (`topics/<name>/`).
-   - Separates each proposal into a high-level **Problem** (what practice or a field needs solved) and a concrete **Question** (an actionable first step), generated via a three-stage **Survey → Screen → Sharpen** workflow.
-   - Evaluates proposals through literature scouting, preliminary exploration, independent verification (checker and second-stage auditor for theoretical claims), and multi-perspective rubric-based judging with fatal-flaw veto rules.
-   - Supports calibration controls (`controls`), human blind review export/import (`export-review`, `import-review`), inter-rater calibration (`calibrate`), and prompt rescoring (`rescore`).
-
-2. **Inner Engine (`engine/ramulus-v6`) — Protocol-Enforcing Research Tree Engine**
-   - Turns a research question into a transactional **exploration tree** managed by a read-only root orchestrator and single-purpose child agents (`problem_setup`, `route_selector`, `constructor`, `checker`) communicating through role-gated MCP tools.
-   - Enforces 510 ledgered protocol rules (`ramulus rules`: 264 code-enforced, 35 permission-enforced, 211 prompt rules), structural validity (`verify_tree.py`), content-ledger integrity, hash-chained audit logs, periodic route reviews, and verified external source downloads (`fetch_source`).
-   - Integrates seamlessly with the outer loop both for bounded preliminary **probes** during exploration and full **expansions** (`expand`) of top-ranked questions into closed-loop research reports.
-
-## Paper-to-Repository Map
-
-This table maps each section of [*Ramulus: A Multi-Agent System for Sustained Research, from First Idea to Closure*](https://arxiv.org/abs/2612.41435) (`arXiv:2612.41435`) to the corresponding artifacts:
-
-| Paper Section | Artifact / Component | Status | Location |
-|---|---|---|---|
-| **Section 2 & Appendix A** | Ramulus system: outer loop (`qloop`), inner research-tree engine (`engine/ramulus-v6`), prompts, and 510-rule ledger | Available | [`qloop/`](qloop/), [`engine/ramulus-v6/`](engine/ramulus-v6/), [`prompts/`](prompts/), [`config/loop.json`](config/loop.json) |
-| **Section 3** | Exact planar Delaunay stretch factor ($C_D = U_\ast = 1.5934986\ldots$): two complete proofs (PDF + LaTeX), problem statements, references index, and 14 verification programs | Available | [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md) · [Release `v1.0`](https://github.com/MoGuanlin/Ramulus/releases/tag/v1.0) · [CI](.github/workflows/ci.yml) · [Full Verifier](.github/workflows/verify-proofs-full.yml) |
-| **Section 4** | Domain topic pack (`dt-llm`), domain map, calibration examples, and control questions | Available | [`topics/dt-llm/`](topics/dt-llm/) |
 
 <p align="center">
-  <img src="assets/delaunay_bounds_timeline.png" alt="Historical progression of upper and lower bounds on the stretch factor of planar Delaunay triangulations closing at 1.5934986..." width="90%">
+  <a href="#results">Results</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="delaunay-stretch-factor/README.md">Proofs</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#citation">Citation</a>
 </p>
+
+**Ramulus** is a multi-agent system for sustained research. It keeps each line of research in a tree of claims that an ordinary program maintains, so the research continues from one agent to the next and from one campaign to the next. Ramulus also starts lines of research: from one paragraph that describes a topic, it poses research questions and assesses each question after a first attempt to answer it.
+
+This repository contains the source code of Ramulus, its two proofs of the exact stretch factor of planar Delaunay triangulations, and the programs that verify the numerical steps of these proofs. The paper is [*Ramulus: A Multi-Agent System for Sustained Research, from First Idea to Closure*](https://arxiv.org/abs/2612.41435) by Guanlin Mo, Kangke Cheng and Hu Ding, University of Science and Technology of China.
+
+<sub>*Ramulus* is Latin for a small branch. The figure at the top is the research tree of the campaign that completed the first proof below. The filled nodes hold the claims that the closing claim uses.</sub>
+
+## Results
+
+1. **A long-open problem, closed.** Ramulus determined the worst-case stretch factor of planar Delaunay triangulations, a problem that had been open for nearly four decades. The best known bounds were 1.5932 from below and 1.5949 from above. Ramulus proved in two different ways that the value is exactly **1.5934986…**
+2. **Research questions, posed from a topic.** Ramulus posed ten research questions on the use of Delaunay triangulations and their generalizations to analyse the representations of large models. It gave each question a first attempt, and four judge agents then scored the question together with the record of its attempt. Four questions were answered in the first attempt.
+3. **A complete study, grown from a posed question.** A campaign on one of these questions produced CapCert, a study of dense retrieval. For a given query, CapCert either finds a query vector that retrieves the whole answer set or certifies, in exact arithmetic, that no such vector exists. At 64 bytes per document, a 32-dimensional half-precision index can return the whole answer set for only 23–26% of the 1,670 multi-answer queries of the QUEST benchmark, depending on the encoder, whereas a 512-dimensional binary index can return it for all of them.
+
+### The exact stretch factor of planar Delaunay triangulations
+
+A Delaunay triangulation joins a finite set of points in the plane into triangles whose circumcircles contain no point of the set in their interior. Its stretch factor is the largest ratio, over all pairs of points, between the length of the shortest path along its edges and the straight-line distance. The worst-case stretch factor is the smallest number that the stretch factor of no Delaunay triangulation exceeds.
+
 <p align="center">
-  <em>Figure 4 from <a href="https://arxiv.org/abs/2612.41435">arXiv:2612.41435</a>: Progression of lower and upper bounds on the planar Delaunay triangulation stretch factor from Chew (1986) to exact closure at C<sub>D</sub> = U<sub>*</sub> = 1.5934986...</em>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/bounds-dark.svg">
+    <img src="assets/bounds-light.svg" width="94%" alt="Upper and lower bounds on the worst-case stretch factor from 1987 to 2026. The upper bounds are 5.08, 2.42, 1.998 and 1.5949, the lower bounds are 1.5708, 1.5846 and 1.5932, and the exact value is 1.5934986...">
+  </picture>
+  <br>
+  <sub>The bounds on the worst-case stretch factor since 1987, and the exact value.</sub>
 </p>
 
-## Architecture
+| | First proof | Second proof |
+|---|---|---|
+| Document | [`proof_chains.pdf`](https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/proof_chains.pdf), 101 pages | [`proof_direct.pdf`](https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/proof_direct.pdf), 115 pages |
+| Approach | Through chains of disks, the approach by which the best bounds had been proved since 2011 | Directly on the triangulations, without chains of disks. It also shows that no finite point set attains the value |
+| Campaigns | Two: one found a candidate for the exact value, and the next started from its claims and proved the value | One, which received only one claim of the first proof, the claim that defines the value |
+| Research tree | 26 nodes on 9 routes (later campaign) | 44 nodes on 10 routes |
+| Agent tasks | 73, of which 21 were checks (later campaign) | 137, of which 42 were checks |
 
-```mermaid
-flowchart LR
-    subgraph OUTER ["Outer Loop (qloop) — Question Formulation & Judging"]
-        direction TB
-        TP["Topic Pack<br/>brief.md · topic.md · domain.md · controls/"]
-        PROP["Proposer & Literature Scout<br/>Survey → Screen → Sharpen"]
-        EXP["Preliminary Exploration<br/>Single Explorer & Bounded Probe"]
-        VER["Independent Verification<br/>Checker + Second-Stage Auditor"]
-        JUDGES["Multi-Judge Panel<br/>Impact · Novelty · Feasibility · Referee"]
-        LB["Leaderboard & Human Review<br/>Scored Questions → Selected Problem"]
-        TP --> PROP --> EXP --> VER --> JUDGES --> LB
-    end
+We have checked both proofs, and their numerical steps are verified with interval arithmetic. You can [run the verification programs](#check-the-proofs) in a few minutes without an API key.
 
-    subgraph INNER ["Inner Engine (engine/ramulus-v6) — Research Tree"]
-        direction TB
-        ROOT["Root Orchestrator<br/>Schedules Tasks · Read-Only Sandbox"]
-        CHILDREN["Fresh Single-Task Agents<br/>problem_setup · route_selector · constructor · checker"]
-        MCP["Role-Gated MCP Gateway<br/>Fixed Tools & Write Permissions"]
-        ENG["Transactional Engine<br/>Single Writer · Content Ledger · Audit Log"]
-        TREE["Research Tree<br/>Verified Claims · Routes · Closure Condition"]
-        ROOT --> CHILDREN --> MCP --> ENG --> TREE
-        TREE -. "Read-Only" .-> CHILDREN
-    end
+While this work was in progress, we learned that Yutong Ai had independently posted [a proof of the same value](https://doi.org/10.5281/zenodo.25481249). Remark 1 of the paper discusses how that proof relates to our two proofs.
 
-    OUTER -. "Bounded Probe &<br/>Full Expansion (expand)" .-> INNER
-```
+### The same tasks without Ramulus
 
-### Paper-to-Code Terminology Map
+We gave the two problems on the stretch factor to the language model alone, in the web interface of ChatGPT and as a single agent. All four answers report the lower bound 1.5934986…, and none proves the upper bound. The table lists the upper bounds.
 
-| Paper Term | Codebase Component / Identifier |
-|---|---|
-| Outer question loop | [`qloop/`](qloop/) invoked via [`qloop.sh`](qloop.sh) |
-| Inner research-tree engine | [`engine/ramulus-v6/`](engine/ramulus-v6/) (`ramulus` CLI, integrity-pinned by [`engine/ENGINE.json`](engine/ENGINE.json)) |
-| Research tree & node cards | `exploration_tree/` (`TREE.md`, `nodes/NXXXX.md`, `verify_tree.py`) |
-| Selector / Prover / Checker | Child agent roles `route_selector`, `constructor`, `checker` (plus `problem_setup` for drafting problem packs) |
-| 510 ledgered protocol rules (299 enforced) | [`engine/ramulus-v6/ramulus/protocol/rules.json`](engine/ramulus-v6/ramulus/protocol/rules.json) (264 `code` + 35 `permission` + 211 `prompt`; inspect via `ramulus rules`) |
-| Reference standalone problem pack (3D EMST) | [`engine/ramulus-v6/problems/three_dim_emst/`](engine/ramulus-v6/problems/three_dim_emst/) |
-| Read-only campaign monitor | `ramulus dashboard <campaign>` (live web view of tree, jobs, and audit status) |
+| Upper bound | Problem of the first proof | Problem of the second proof |
+|---|---|---|
+| GPT-6.3 Astra Pro, web interface | slightly below 1.5949 | 1.75 |
+| GPT-6.3 Astra, single agent | slightly below 1.5949 | 1.8 |
+| **Ramulus** | **1.5934986…** | **1.5934986…** |
 
-## Prerequisites
+On three of the posed questions, a single agent and a short campaign of Ramulus both claimed an answer. The answers of the short campaigns passed two independent checks on all three questions, and the answers of the single agents passed both checks on none. In both comparisons, the single agent and the agents of Ramulus used the same language model.
 
-- **OS:** Linux or macOS. On macOS, stuck detection sees only log and workspace file activity, so raise `stop.stuck_minutes` (e.g. to `180`) or set it to `null` to keep long silent model turns from being stopped
-- **Python:** Python 3.10+ (zero third-party runtime dependencies for both `qloop` and `engine/ramulus-v6`; Python 3.11+ with `python-flint==0.8.0` and `sympy==1.12` is only needed if running the Delaunay proof verifiers)
-- **Agent CLI:** [Codex CLI](https://github.com/openai/codex) 0.177.1 or later, installed and authenticated (`codex --version`)
-- **API Key:** Set as `CODEX_API_KEY` in `config/secrets.env` (the environment variable alone is sufficient only when the inner engine is disabled)
+## How it works
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/system-dark.svg">
+    <img src="assets/system-light.svg" width="100%" alt="How Ramulus works. Top: from a paragraph on a topic, several loops pose candidate questions, give each a first attempt, check the attempt, score the question, and can then revise it. Bottom: agents send reports to the engine, an ordinary program that tests the reports against rules and is the only writer of the research tree.">
+  </picture>
+</p>
+
+- **The question loop.** Each loop poses one question on the topic, gives it a first attempt, has the attempt checked, and lets four judge agents score the question together with the record of its attempt. The loop can then revise its question in the light of this record and of the scores, and the revised question passes through the same steps. Revision is off by default, and [the guide to the question loop](docs/question-loop.md#let-a-loop-revise-its-question) explains how to use it.
+- **The research tree.** The root holds the problem: the question, the condition under which it counts as closed, and the sources that are accepted as proved. Every other node holds one claim, the proof or refutation that an agent wrote for it, and the report of its check.
+- **A new agent for every task.** A selector proposes the next claim, a prover proves or refutes it, and a checker tries to refute the proof. A new selector then reads the tree and extends the route, returns to an earlier node, or ends the route. The root agent schedules the tasks, but it writes no claims and takes no decisions on routes.
+- **The engine.** The agents never write to the tree. They send reports to the engine, an ordinary program that contains no language model. It tests each report against the rules of the campaign before it accepts the report, and it enforces 299 rules in its code or through the permissions of the agents.
+- **Rules for long campaigns.** Every route is reviewed at every third node. The difficulty of the problem and repeated failures are not accepted as grounds for ending a route. No agent can change the closure condition, and a campaign runs until an established claim meets this condition or the user stops it.
+- **The role of people.** The user describes the topic, chooses the accepted sources, writes or approves the statement of each problem, and chooses the question for a full campaign.
+
+[From the paper to the code](docs/code-map.md) lists where each of these parts is implemented.
 
 ## Quickstart
 
-### 1. Environment Check
+```bash
+git clone https://github.com/MoGuanlin/Ramulus.git
+cd Ramulus
+python3 -m venv .venv && source .venv/bin/activate
+```
+
+### Check the proofs
+
+This step needs Python 3.11 or later and no API key.
 
 ```bash
-# Create the local key file, then edit it to set CODEX_API_KEY
-cp config/secrets.env.example config/secrets.env
+python3 -m pip install -r delaunay-stretch-factor/verification/requirements.txt
+./delaunay-stretch-factor/verify_all.sh
+```
+
+The script runs the 14 programs that verify the numerical steps of the two proofs, which takes a few minutes. The [guide to the proofs](delaunay-stretch-factor/README.md) names the sections that use each program.
+
+### Set up Ramulus
+
+Ramulus runs on Linux and macOS with Python 3.10 or later, and its own code needs only the Python standard library. Its agents run in the [Codex CLI](https://github.com/openai/codex), version 0.177.1 or later, with an API key.
+
+```bash
+cp config/secrets.env.example config/secrets.env   # then set CODEX_API_KEY in this file
 chmod 600 config/secrets.env
-
-# Configuration, prompt, topic-pack, and engine checks (no model calls)
-./qloop.sh doctor
-
-# Optional live sandbox & connectivity verification
-./qloop.sh doctor --live
+./qloop.sh doctor --live                           # check the setup with a few short calls
 ```
 
-> [!NOTE]
-> The inner engine is enabled by default (`inner.explore_with: "both"`), and its child processes read the key only from `config/secrets.env` (git-ignored). Agent commands can also read this file, so use a key with a [spend limit](https://developers.openai.com/api/docs/guides/spend-limits) and run long campaigns inside an isolated container or VM. See [SECURITY.md](SECURITY.md) for isolation guidance. To keep the key only in the environment, run `export CODEX_API_KEY="your-api-key"` and disable the inner engine with `--explore-with explorer`.
+> [!IMPORTANT]
+> The agents run shell commands and download files, and no spending limit is set by default. Use an API key that has a spending limit, pass `--max-usd` to every run, and run long campaigns in a container or a virtual machine. [SECURITY.md](SECURITY.md) gives the details.
 
-### 2. Plan & Run the Outer Loop
+### Pose questions on a topic
 
-New runs, topic preparation, controls, and rescoring display the planned tasks and an estimated cost and ask for confirmation before starting (pass `--yes` to skip the prompt). Interrupted runs resume cleanly from the last completed task without repeating paid work.
-
-With the default models and per-task estimates in `config/loop.json`, the two-loop run below is estimated at about USD 240 and the default nine-loop run at about USD 920. No spend cap is set by default; always pass `--max-usd` to limit a run.
+For a first run, set `models.default` to `gpt-6.2-sol` in [`config/loop.json`](config/loop.json). One loop without a short campaign is then estimated at about 4 US dollars.
 
 ```bash
-# Inspect the execution plan and estimated cost of a two-loop run (no API calls)
-./qloop.sh plan --loops 2
-
-# Launch a run (use --explore-with explorer | ramulus | both)
-./qloop.sh run --name demo-run --loops 2 --max-usd 300
-
-# Monitor progress, active tasks, and token/cost accounting
-./qloop.sh status --name demo-run
-
-# Inspect a loop's candidates or a full question dossier
-./qloop.sh show L01 --name demo-run
-./qloop.sh show Q001 --name demo-run
+./qloop.sh run --name first-run --loops 1 --explore-with explorer --max-usd 10
+./qloop.sh status --name first-run
+./qloop.sh show Q001 --name first-run
 ```
 
-#### Low-Cost Smoke Run & Custom Models
+With the default settings, the model is `gpt-6.3-astra`, the first attempt at a theoretical question includes a short campaign, and one loop is estimated at about 120 US dollars. The command `./qloop.sh plan --loops 1` prints the tasks and the estimated cost without starting a run. These commands use the topic pack [`dt-llm`](topics/dt-llm/), which is on the topic of the paper. [The question loop](docs/question-loop.md) explains how to pose questions on your own topic.
 
-To test the end-to-end workflow at much lower cost before launching a full campaign:
+### Run a campaign
 
-1. **Use a bounded single-loop explorer-only run** (skips inner-engine probes and runs one question loop with a strict USD cap):
-   ```bash
-   ./qloop.sh plan --loops 1
-   ./qloop.sh run --name smoke-test --loops 1 --explore-with explorer --max-usd 10
-   ```
-2. **Switch to a lower-cost or custom Codex model** in [`config/loop.json`](config/loop.json): change `models.default` (for example to the lower-cost `gpt-6.2-sol` preset already included in `prices_usd_per_million_tokens`, or add pricing/estimates for any model ID supported by your Codex CLI installation). For standalone inner-engine runs, override models per role via `--model role=model_id`.
-
-### 3. Expand a Top Question with the Inner Engine
-
-Once a run produces promising candidates on `leaderboard.md`, promote any question to a full research campaign in the inner Ramulus engine. Approving an expansion shows its limits but no cost estimate, and both limits are off by default, so set `--max-usd` or `--tasks`:
+A campaign can start from a posed question. The first command drafts the statement of the problem and stops for your review, and the second command starts the campaign.
 
 ```bash
-# Review the problem formulation before launching full expansion
-./qloop.sh expand --name demo-run --qid Q001
-
-# Approve and run until closure, budget, or operator stop
-./qloop.sh expand --name demo-run --qid Q001 --approve --by alice --max-usd 200
-
-# Summarize all inner-layer probes and expansions
-./qloop.sh inner --name demo-run
+./qloop.sh expand --name first-run --qid Q001
+./qloop.sh expand --name first-run --qid Q001 --approve --by alice --max-usd 200
 ```
 
-### 4. Calibration Controls & Human Review
+A campaign can also start from your own question and the papers that it builds on.
 
 ```bash
-# Run known-answer calibration controls against the judging panel
-./qloop.sh controls --name demo-run
-
-# Export blind human-review packets and CSV rating forms
-./qloop.sh export-review --name demo-run --reviewers alice,bob,carol
-
-# Import completed forms and compute model-human agreement
-./qloop.sh import-review --name demo-run runs/demo-run/reviews/<batch>/form-*.csv
-./qloop.sh calibrate --name demo-run
-
-# Re-evaluate existing questions after updating prompts/ or topic rubric sections
-./qloop.sh rescore --name demo-run --prompts /path/to/prompts-v2
+python3 -m pip install -e engine/ramulus-v6
+ramulus new ~/campaigns/my-problem --question question.md --baseline paper.pdf
+ramulus review ~/campaigns/my-problem            # read the drafted problem
+ramulus approve ~/campaigns/my-problem
+ramulus root ~/campaigns/my-problem --headless   # run until closure or until you stop it
+ramulus dashboard ~/campaigns/my-problem         # in a second terminal: show the tree
 ```
 
-### 5. Standalone Inner Engine Usage
+The [usage guide](engine/ramulus-v6/docs/USAGE.md) of the engine explains each step.
 
-The inner research-tree engine can also be installed and operated independently (`pip install -e engine/ramulus-v6`). It ships with a reference problem pack for the 3D Euclidean Minimum Spanning Tree complexity problem ([`engine/ramulus-v6/problems/three_dim_emst/`](engine/ramulus-v6/problems/three_dim_emst/)), a rule-ledger coverage inspector (`ramulus rules`), workspace BM25 search (`ramulus search`), and a read-only web dashboard (`ramulus dashboard <campaign>`). See [engine/ramulus-v6/README.md](engine/ramulus-v6/README.md) and [engine/ramulus-v6/docs/USAGE.md](engine/ramulus-v6/docs/USAGE.md) for full standalone documentation.
+## What is in this repository
 
-## Topic Packs
+| Part of the paper | In this repository |
+|---|---|
+| Section 2, the system | [`engine/ramulus-v6/`](engine/ramulus-v6/) runs campaigns on a research tree. [`qloop/`](qloop/) and [`prompts/`](prompts/) pose questions |
+| Section 3, the exact stretch factor | [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md) contains the two proofs in PDF and LaTeX, the statements of the problems and the verification programs |
+| Section 4, the posed questions | [`topics/dt-llm/`](topics/dt-llm/) is a topic pack on the topic of this section |
 
-Domain-specific content is decoupled from the prompt methodology and stored under `topics/<name>/`:
+## Documentation
 
-- `brief.md` — Authoritative natural-language problem scope
-- `topic.md` — Structured 10-section topic specification injected into prompt templates
-- `domain.md` — Optional domain map, focus areas, and framing angles for guided loops (free loops intentionally omit the map to prevent tunnel vision)
-- `controls/` — Known-answer calibration control questions
-- `calibration_examples.md` — Optional expert-scored calibration examples
-
-To generate a new topic pack automatically from a short brief (with optional attached papers or notes):
-
-```bash
-cp topics/_brief-template.md my-brief.md
-./qloop.sh topic --name my-topic --brief my-brief.md --attach paper.pdf
-./qloop.sh run --name my-run --topic my-topic --loops 4
-```
-
-See [topics/README.md](topics/README.md) and [prompts/README.md](prompts/README.md) for full authoring details.
-
-## Configuration
-
-All default settings live in [config/loop.json](config/loop.json) and are snapshotted into each run directory (`runs/<name>/config.json`) at creation time so subsequent edits never mutate existing runs.
-
-Key defaults:
-
-| Setting | Default | Description |
-|---|---|---|
-| `models.default` | `gpt-6.3-astra` | Default model ID (configurable per role; any Codex-supported model with pricing in `prices_usd_per_million_tokens` may be used) |
-| `sandbox_mode` | `workspace-write` | Isolated per-task workspace sandbox. In restricted container environments without Linux user namespaces, set to `danger-full-access` |
-| `parallel` | `4` | Maximum concurrent outer-loop agent tasks |
-| `loop.loops` | `9` | Number of parallel question loops (every 4th loop runs map-free) |
-| `loop.rounds` | `0` | Revision rounds per loop (`0` disables revision; pass `--rounds 1` to enable) |
-| `explorer_max_download_gb` | `20` | Soft download budget per exploratory task |
-| `inner.explore_with` | `both` | Preliminary exploration mode (`explorer`, `ramulus`, or `both`) |
-| `inner.probe_tasks` | `15` | Research task budget per bounded inner-engine probe |
-| `inner.parallel_probes` | `2` | Maximum concurrent inner-engine probes |
-| `inner.limits` | `4 / 6 / 1` | Probe caps: `max_children`, `max_open_nodes`, `min_open_nodes` |
-| `inner.expand_limits` | `6 / 10 / 1` | Full expansion caps: `max_children`, `max_open_nodes`, `min_open_nodes` |
-| `budget.*` | `null` | Optional USD and task caps (override per run via `--max-usd`, `--max-tasks`) |
-
-## Repository Layout
-
-```text
-Ramulus/
-├── qloop.sh                  # CLI entry point for the outer research loop
-├── config/
-│   ├── loop.json             # Default run, model, pricing, and inner-engine configuration
-│   └── secrets.env.example   # Template for the local API key file
-├── qloop/                    # Outer-loop orchestration, judging, calibration, and inner bridge
-├── prompts/                  # Domain-agnostic role, judge, setup, and inner handoff prompts
-│   ├── judges/               # Impact, novelty, feasibility, and referee judge prompts
-│   ├── setup/                # Automated topic-pack preparation prompts
-│   └── inner/                # Outer-to-inner handoff and reporting templates
-├── topics/                   # Modular research topic packs (includes dt-llm)
-├── engine/
-│   ├── ENGINE.json           # Bundled engine metadata and integrity hash
-│   └── ramulus-v6/           # Standalone protocol-enforcing research-tree engine (incl. 3D EMST pack)
-├── delaunay-stretch-factor/  # Complete proofs, problem statements, references index, and 14 verifiers
-├── assets/                   # Paper figures used in repository documentation
-├── .github/                  # GitHub Actions CI, on-demand full proof verification, and issue templates
-├── CITATION.cff              # Machine-readable citation metadata ("Cite this repository")
-├── SECURITY.md               # Vulnerability reporting and autonomous-agent isolation guidance
-├── CONTRIBUTING.md           # Contribution guidelines and repository invariants
-├── CHANGELOG.md              # Release history
-└── LICENSE                   # Apache License 2.0
-```
+- [From the paper to the code](docs/code-map.md): the terms of the paper, the names in the code and the layout of the repository
+- [The question loop](docs/question-loop.md): runs, spending limits, revision and your own topics
+- [Configuration](docs/configuration.md): the settings in `config/loop.json`
+- [The engine](engine/ramulus-v6/README.md): the [usage guide](engine/ramulus-v6/docs/USAGE.md), the [architecture](engine/ramulus-v6/docs/ARCHITECTURE.md) and the [problem packs](engine/ramulus-v6/problems/README.md)
+- [The proofs](delaunay-stretch-factor/README.md): the documents, the statements of the problems and the verification programs
 
 ## Citation
 
-You can use GitHub's **"Cite this repository"** button (powered by [`CITATION.cff`](CITATION.cff)) or the BibTeX entry below:
-
 ```bibtex
 @misc{mo2026ramulus,
-  title={Ramulus: A Multi-Agent System for Sustained Research, from First Idea to Closure},
-  author={Guanlin Mo and Kangke Cheng and Hu Ding},
-  year={2026},
-  eprint={2612.41435},
-  archivePrefix={arXiv},
-  primaryClass={cs.AI},
-  url={https://arxiv.org/abs/2612.41435}
+  title         = {Ramulus: A Multi-Agent System for Sustained Research,
+                   from First Idea to Closure},
+  author        = {Guanlin Mo and Kangke Cheng and Hu Ding},
+  year          = {2026},
+  eprint        = {2612.41435},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2612.41435}
 }
 ```
 
-## Contributing & Security
+## Contributing and license
 
-- See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines, local verification commands, and repository invariants.
-- See [SECURITY.md](SECURITY.md) for responsible disclosure and operational safety recommendations when running autonomous coding agents.
-
-## License
-
-This project is licensed under the [Apache License 2.0](LICENSE).
+Bug reports and new topic packs are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md). Ramulus is available under the [Apache License 2.0](LICENSE).

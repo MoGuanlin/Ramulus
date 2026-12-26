@@ -21,7 +21,14 @@ cd verification
 python3 -m pip install -r requirements.txt
 ```
 
-The following commands run all programs and together take a few minutes. The folders `chains` and `direct` belong to `proof_chains.pdf` and `proof_direct.pdf`, and each comment names the section that uses the program.
+The script `verify_all.sh` in this folder runs all 14 programs, which takes a few minutes. It prints one line for each program and stops at the first program that fails.
+
+```
+cd ..
+./verify_all.sh
+```
+
+The following commands run the same programs one by one, starting in the folder `verification`. The folders `chains` and `direct` belong to `proof_chains.pdf` and `proof_direct.pdf`, and each comment names the section that uses the program.
 
 ```
 cd equations                                               # used in both documents

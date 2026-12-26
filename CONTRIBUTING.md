@@ -1,11 +1,10 @@
 # Contributing to Ramulus
 
-Thank you for your interest in **Ramulus**! We welcome bug reports, documentation improvements, new topic packs, problem packs, and verification feedback on the Delaunay stretch factor proofs.
+Thank you for your interest in **Ramulus**! We welcome bug reports, documentation improvements, new topic packs, and problem packs.
 
 ## Ways to Contribute
 
 - **Bug reports & system issues:** Open an issue using the [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml) template.
-- **Proof & verification questions:** If you have a question about `proof_chains.pdf`, `proof_direct.pdf`, or any script under `delaunay-stretch-factor/verification/`, use the [Proof or Verification Question](.github/ISSUE_TEMPLATE/proof_question.yml) template.
 - **Topic packs & problem packs:** Follow [topics/README.md](topics/README.md) for outer-loop topic packs and [engine/ramulus-v6/docs/USAGE.md](engine/ramulus-v6/docs/USAGE.md) for standalone inner-engine problem packs.
 - **Pull requests:** Fork the repository, create a feature branch off `main`, make focused changes, and run the local checks below before opening a PR.
 
