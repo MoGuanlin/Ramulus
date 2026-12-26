@@ -1,0 +1,51 @@
+name: Bug Report
+description: Report a bug in qloop, the inner Ramulus engine, prompts, or CLI tooling.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Please check `SECURITY.md` before reporting security issues, and make sure you do **not**
+        paste API keys or contents of `config/secrets.env` into this issue.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Outer loop (qloop)
+        - Inner engine (engine/ramulus-v6)
+        - Prompts / Topic pack
+        - Packaging / Documentation / CI
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version (`python3 --version`), and Codex CLI version (`codex --version`).
+      placeholder: "Ubuntu 24.04, Python 3.12.3, codex 0.177.1"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Exact command(s) and relevant configuration overrides.
+      placeholder: |
+        ./qloop.sh doctor
+        ./qloop.sh plan --loops 2
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output / logs
+      render: shell
+      description: Paste relevant terminal output or traceback (redact any credentials).

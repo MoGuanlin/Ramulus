@@ -1,0 +1,191 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  system-checks:
+    name: System & Integrity Checks (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify qloop.sh permissions and syntax
+        run: |
+          test -x qloop.sh
+          bash -n qloop.sh
+
+      - name: Byte-compile all Python modules
+        run: python3 -m compileall -q qloop engine/ramulus-v6
+
+      - name: Install vendored inner engine (editable)
+        run: python3 -m pip install -e engine/ramulus-v6
+
+      - name: Smoke-test outer-loop CLI (offline)
+        run: |
+          ./qloop.sh --help > /dev/null
+          ./qloop.sh prompts
+          ./qloop.sh plan --loops 2
+
+      - name: Smoke-test inner-engine CLI and pack rendering (offline)
+        run: |
+          ramulus --help > /dev/null
+          ramulus --version
+          ramulus rules
+          ramulus render --pack engine/ramulus-v6/problems/three_dim_emst --out "$RUNNER_TEMP/ramulus-render-check"
+          test -f "$RUNNER_TEMP/ramulus-render-check/RESEARCH_PROMPT.md"
+
+      - name: Verify ENGINE.json hash, 510-rule coverage, config paths, and Markdown links
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import subprocess
+          from pathlib import Path
+          from qloop.inner import engine_version, tree_hash
+
+          engine_meta = json.loads(Path("engine/ENGINE.json").read_text(encoding="utf-8"))
+          engine_dir = Path("engine/ramulus-v6")
+          actual_hash = tree_hash(engine_dir)
+          assert actual_hash == engine_meta["tree_hash"], (
+              f"ENGINE.json tree_hash mismatch: expected {engine_meta['tree_hash']}, got {actual_hash}"
+          )
+          assert engine_version(engine_dir) == engine_meta["version"], (
+              f"ENGINE.json version mismatch: expected {engine_meta['version']}, got {engine_version(engine_dir)}"
+          )
+          print(f"PASS ENGINE.json tree_hash ({actual_hash[:12]}..., version {engine_meta['version']})")
+
+          out = subprocess.check_output(["ramulus", "rules", "--json"], text=True)
+          cov = json.loads(out)
+          assert cov["rules"] == 510, f"Expected 510 rules, got {cov['rules']}"
+          assert cov["by_tier"] == {"code": 264, "permission": 35, "prompt": 211}, (
+              f"Unexpected tier breakdown: {cov['by_tier']}"
+          )
+          assert cov["unenforced_code_or_permission"] == [], (
+              f"Unenforced code/permission rules: {cov['unenforced_code_or_permission']}"
+          )
+          print("PASS rules.json coverage (510 rules: 264 code, 35 permission, 211 prompt; 0 unenforced)")
+
+          cfg = json.loads(Path("config/loop.json").read_text(encoding="utf-8"))
+          for key in ("prompts_dir", "topic_dir"):
+              p = Path(cfg[key])
+              assert p.is_dir(), f"Missing configured directory {key}: {p}"
+          assert Path(cfg["inner"]["engine_dir"]).is_dir(), "Missing inner.engine_dir"
+          pack = json.loads(Path("engine/ramulus-v6/problems/three_dim_emst/pack.json").read_text(encoding="utf-8"))
+          assert pack["pack_id"] == "three_dim_emst"
+          print("PASS config/loop.json and bundled problem pack checks")
+
+          fence_re = re.compile(r"```.*?```", re.S)
+          link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+          img_re = re.compile(r'<img\s+[^>]*src="([^"]+)"')
+          docs = [
+              Path("README.md"),
+              Path("SECURITY.md"),
+              Path("CONTRIBUTING.md"),
+              Path("CHANGELOG.md"),
+              Path("delaunay-stretch-factor/README.md"),
+              Path("engine/ramulus-v6/README.md"),
+          ]
+          broken = []
+          for doc in docs:
+              text = fence_re.sub("", doc.read_text(encoding="utf-8"))
+              for raw in link_re.findall(text) + img_re.findall(text):
+                  target = raw.strip().split()[0]
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  rel = target.split("#", 1)[0]
+                  if not rel:
+                      continue
+                  if not (doc.parent / rel).exists():
+                      broken.append(f"{doc}: {target}")
+          assert not broken, "Broken relative Markdown links:\n" + "\n".join(broken)
+          print(f"PASS Markdown relative links ({len(docs)} documents checked)")
+          PY
+
+  proof-verification-fast:
+    name: Proof Checksums & Fast Exact Verifiers (Python 3.12)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "delaunay-stretch-factor/verification/requirements.txt"
+
+      - name: Install verification dependencies
+        run: python3 -m pip install -r delaunay-stretch-factor/verification/requirements.txt
+
+      - name: Verify embedded SHA-256 certificate checksums
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("delaunay-stretch-factor/verification")
+          expected_links = [
+              ("chains/section05/results/geometry_256.json", ("source_hashes", "interval_flow.py"), "chains/section05/interval_flow.py"),
+              ("chains/section05/results/geometry_256.json", ("source_hashes", "certify_geometry.py"), "chains/section05/certify_geometry.py"),
+              ("chains/section06/results/symbolic_checks.json", ("script_sha256",), "chains/section06/symbolic_checks.py"),
+              ("chains/section06/results/terminal_256.json", ("source_sha256",), "chains/section05/results/geometry_256.json"),
+              ("chains/section06/results/terminal_256.json", ("script_sha256",), "chains/section06/certify_terminal.py"),
+              ("chains/section12/certificate.json", ("source",), "chains/section12/certify.py"),
+              ("equations/results/coupled_contact_256.json", ("sources", "certify_coupled_contact.py"), "equations/certify_coupled_contact.py"),
+              ("equations/results/coupled_contact_256.json", ("sources", "coupled_contact_inputs.json"), "equations/results/coupled_contact_inputs.json"),
+              ("equations/results/price_branch_256.json", ("source_root_sha256",), "equations/results/coupled_contact_256.json"),
+              ("equations/results/price_branch_256.json", ("source_sha256",), "equations/certify_price_branch.py"),
+              ("equations/results/symbolic_checks.json", ("source_sha256",), "equations/symbolic_checks.py"),
+              ("equations/results/uniform_cap_256.json", ("ode", "matching_certificate_sha256"), "equations/results/price_branch_256.json"),
+              ("equations/results/uniform_cap_256.json", ("sources", "certify_core_cap.py"), "equations/certify_core_cap.py"),
+              ("equations/results/uniform_cap_256.json", ("sources", "uniform_core.py"), "equations/uniform_core.py"),
+              ("equations/results/uniform_cap_256.json", ("sources", "sharp_core_interval.py"), "equations/sharp_core_interval.py"),
+              ("equations/results/uniform_cap_256.json", ("sources", "certify_coupled_contact.py"), "equations/certify_coupled_contact.py"),
+              ("equations/results/uniform_cap_256.json", ("sources", "certify_price_branch.py"), "equations/certify_price_branch.py"),
+              ("equations/results/uniform_support_256.json", ("price_branch_sha256",), "equations/results/price_branch_256.json"),
+              ("equations/results/uniform_support_256.json", ("sources", "uniform_core.py"), "equations/uniform_core.py"),
+              ("equations/results/uniform_support_256.json", ("sources", "certify_coupled_contact.py"), "equations/certify_coupled_contact.py"),
+              ("equations/results/uniform_support_256.json", ("sources", "sharp_core_interval.py"), "equations/sharp_core_interval.py"),
+          ]
+
+          for cert_rel, keys, target_rel in expected_links:
+              obj = json.loads((root / cert_rel).read_text(encoding="utf-8"))
+              for k in keys:
+                  obj = obj[k]
+              actual = hashlib.sha256((root / target_rel).read_bytes()).hexdigest()
+              assert obj == actual, f"SHA-256 mismatch in {cert_rel} -> {target_rel}: expected {obj}, got {actual}"
+
+          print(f"PASS all {len(expected_links)} embedded SHA-256 certificate checksums")
+          PY
+
+      - name: Run fast symbolic and exact-rational proof verifiers
+        run: |
+          (cd delaunay-stretch-factor/verification/equations && python3 -B symbolic_checks.py)
+          (cd delaunay-stretch-factor/verification/chains && python3 -B section06/symbolic_checks.py --replay)
+          (cd delaunay-stretch-factor/verification/direct && python3 -B section05/verify.py)
+          (cd delaunay-stretch-factor/verification/direct && python3 -B section06/verify.py)
+          (cd delaunay-stretch-factor/verification/direct && python3 -B section07/verify.py)
+
+      - name: Ensure stored certificates remain unchanged
+        run: git diff --exit-code delaunay-stretch-factor/

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Paper on arXiv (arXiv:2612.41435)
+    url: https://arxiv.org/abs/2612.41435
+    about: 'Read "Ramulus: A Multi-Agent System for Sustained Research, from First Idea to Closure".'
+  - name: Delaunay Proof Verification Guide
+    url: https://github.com/MoGuanlin/Ramulus/blob/main/delaunay-stretch-factor/README.md
+    about: Instructions for reproducing all 14 interval-arithmetic and symbolic proof verifiers.
+  - name: Security Vulnerability Reporting
+    url: https://github.com/MoGuanlin/Ramulus/blob/main/SECURITY.md
+    about: Report security issues privately rather than opening a public issue.

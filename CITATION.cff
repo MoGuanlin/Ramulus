@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: "If you use Ramulus or the Delaunay stretch factor proofs and verification programs in your research, please cite our paper."
+title: "Ramulus: A Multi-Agent System for Sustained Research, from First Idea to Closure"
+type: software
+version: "1.0.0"
+date-released: "2026-12-26"
+license: Apache-2.0
+repository-code: "https://github.com/MoGuanlin/Ramulus"
+url: "https://arxiv.org/abs/2612.41435"
+keywords:
+  - multi-agent systems
+  - automated scientific discovery
+  - automated theorem proving
+  - computational geometry
+  - delaunay triangulation
+  - llm agents
+  - mathematical reasoning
+authors:
+  - family-names: Mo
+    given-names: Guanlin
+    affiliation: University of Science and Technology of China
+    email: moguanlin@mail.ustc.edu.cn
+  - family-names: Cheng
+    given-names: Kangke
+    affiliation: University of Science and Technology of China
+    email: ke314159@mail.ustc.edu.cn
+  - family-names: Ding
+    given-names: Hu
+    affiliation: University of Science and Technology of China
+    email: huding@ustc.edu.cn
+preferred-citation:
+  type: article
+  title: "Ramulus: A Multi-Agent System for Sustained Research, from First Idea to Closure"
+  authors:
+    - family-names: Mo
+      given-names: Guanlin
+      affiliation: University of Science and Technology of China
+    - family-names: Cheng
+      given-names: Kangke
+      affiliation: University of Science and Technology of China
+    - family-names: Ding
+      given-names: Hu
+      affiliation: University of Science and Technology of China
+  year: 2026
+  month: 12
+  identifiers:
+    - type: url
+      value: "https://arxiv.org/abs/2612.41435"
+      description: "arXiv preprint 2612.41435"
+  url: "https://arxiv.org/abs/2612.41435"
