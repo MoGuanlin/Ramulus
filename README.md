@@ -19,7 +19,7 @@
 
 > [!NOTE]
 > **One-Click Downloads (Code, Proofs & Verification):**
-> - **Ramulus system code (ZIP):** [ramulus-code-v1.0.zip](https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/ramulus-code-v1.0.zip)
+> - **Ramulus system code and proofs (ZIP, 7.5 MB):** [Ramulus-main.zip](https://github.com/MoGuanlin/Ramulus/archive/refs/heads/main.zip)
 > - **Delaunay proofs + verification pack (ZIP, 6.2 MB):** [delaunay-stretch-factor.zip](https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/delaunay-stretch-factor.zip)
 > - **Direct PDF downloads:** [proof_chains.pdf](https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/proof_chains.pdf) (101 pp.) · [proof_direct.pdf](https://github.com/MoGuanlin/Ramulus/releases/download/v1.0/proof_direct.pdf) (115 pp.)
 > - **Browse proofs & verification instructions:** [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md) (complete proofs of $C_D = U_\ast = 1.5934986\ldots$, problem statements, published references index, and 14 machine-checked verification programs)
