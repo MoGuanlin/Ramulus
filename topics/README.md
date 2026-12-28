@@ -1,6 +1,6 @@
 # Topic Packs (`topics/`)
 
-All topic-specific content in the Ramulus outer research loop lives inside a topic pack (`topics/<name>/`). Prompt templates under `prompts/` define only research, exploration, verification, and evaluation methodology; switching research domains requires only switching the topic pack.
+All topic-specific content in the Ramulux outer research loop lives inside a topic pack (`topics/<name>/`). Prompt templates under `prompts/` define only research, exploration, verification, and evaluation methodology; switching research domains requires only switching the topic pack.
 
 Select a topic pack when starting a run via `./qloop.sh run --name <run-name> --topic <pack-name>`. The topic pack is copied into the run directory at creation time, so later edits under `topics/` do not affect existing runs.
 

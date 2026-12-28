@@ -1,0 +1,28 @@
+{
+  "status": "PASS_EXACT_IDENTITIES",
+  "sympy_version": "1.12",
+  "script_sha256": "aaa89b9a8a6ea390d103723f6f33772c36dd8df4f880248612797fee202075cf",
+  "identities": [
+    "midpoint/contact conversion J+T*tan(q)=B",
+    "sign +: true terminal height",
+    "sign +: contact lies on gate line",
+    "sign +: midpoint to terminal",
+    "sign +: contact to terminal",
+    "sign +: actual terminal mean",
+    "sign +: terminal rail difference",
+    "sign -: true terminal height",
+    "sign -: contact lies on gate line",
+    "sign -: midpoint to terminal",
+    "sign -: contact to terminal",
+    "sign -: actual terminal mean",
+    "sign -: terminal rail difference",
+    "terminal inverse derivative",
+    "positive B1 derivative formula",
+    "midpoint cost derivative",
+    "residual with J equals residual with B plus height term",
+    "two mirrored wings and matching root residual",
+    "frozen normalized height error for either sign"
+  ],
+  "identity_count": 19,
+  "scope": "Exact algebraic identities of Section 6 of proof_chains.pdf."
+}

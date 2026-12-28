@@ -34,13 +34,13 @@ The rules are listed in [`rules.json`](../engine/ramulus-v6/ramulus/protocol/rul
 | Section | In this repository |
 |---|---|
 | 2 and Appendix A, the system | [`engine/ramulus-v6/`](../engine/ramulus-v6/), [`qloop/`](../qloop/), [`prompts/`](../prompts/) and [`config/`](../config/) |
-| 3, the exact stretch factor | [`delaunay-stretch-factor/`](../delaunay-stretch-factor/README.md): the two proofs, the statements of the problems, the list of accepted sources and the verification programs |
+| 3, the exact stretch factor | [`delaunay-stretch-factor/`](../delaunay-stretch-factor/README.md): for each of the two proofs, the document, the Lean formalization and the verification programs. The folder `problems/` holds the statements of the problems and the list of accepted sources |
 | 4, the posed questions | [`topics/dt-llm/`](../topics/dt-llm/): a topic pack on the topic of this section |
 
 ## Layout of the repository
 
 ```text
-Ramulus/
+ramulux/
 ├── qloop.sh                  entry point of the question loop
 ├── qloop/                    the question loop: proposals, first attempts, checks, judges
 ├── prompts/                  prompts of the question loop, independent of the topic
@@ -54,7 +54,7 @@ Ramulus/
 ├── engine/
 │   ├── ENGINE.json           version and hash of the engine
 │   └── ramulus-v6/           the engine that runs campaigns, with its own guides
-├── delaunay-stretch-factor/  the two proofs, the problems and the verification programs
+├── delaunay-stretch-factor/  the two proofs with their Lean formalizations and verification programs
 ├── docs/                     this page, and guides to the question loop and its settings
 └── assets/                   figures of the README
 ```

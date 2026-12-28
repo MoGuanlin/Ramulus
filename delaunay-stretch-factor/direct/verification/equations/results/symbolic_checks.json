@@ -1,0 +1,15 @@
+{
+  "status": "PASS_EXACT_IDENTITIES",
+  "identities": {
+    "F_xx": "EXACT_ZERO",
+    "stationary_f_prime": "EXACT_ZERO",
+    "stationary_f_second": "EXACT_ZERO",
+    "intercept_x": "EXACT_ZERO",
+    "intercept_p": "EXACT_ZERO",
+    "same_sign_primitive": "EXACT_ZERO",
+    "input_trim": "EXACT_ZERO",
+    "output_trim": "EXACT_ZERO",
+    "phase_derivative": "EXACT_ZERO"
+  },
+  "source_sha256": "da8cd2f80082be4fa9c67c1bb3372264f33aae73e6f462667bc6b70ae68029e4"
+}

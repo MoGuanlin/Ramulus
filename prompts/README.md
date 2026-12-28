@@ -1,6 +1,6 @@
 # Prompt Templates
 
-This directory contains the prompt templates for every agent in the Ramulus outer research loop (`qloop`). All templates are topic-agnostic: they specify research methodology only, while topic-specific context is injected via placeholders (such as `{{fit}}` and `{{reality}}`) from a topic pack under `topics/<name>/` (see `topics/README.md`). Subdirectory `setup/` holds templates for `./qloop.sh topic` (automated topic-pack preparation), and `inner/` holds handoff templates for the inner proof-search engine.
+This directory contains the prompt templates for every agent in the Ramulux outer research loop (`qloop`). All templates are topic-agnostic: they specify research methodology only, while topic-specific context is injected via placeholders (such as `{{fit}}` and `{{reality}}`) from a topic pack under `topics/<name>/` (see `topics/README.md`). Subdirectory `setup/` holds templates for `./qloop.sh topic` (automated topic-pack preparation), and `inner/` holds handoff templates for the inner proof-search engine.
 
 All templates are plain Markdown files. HTML comments (`<!-- ... -->`) are stripped before prompts are sent to models. This `README.md` is documentation for operators and is never sent to models.
 

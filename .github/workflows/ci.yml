@@ -97,10 +97,13 @@ jobs:
           img_re = re.compile(r'<img\s+[^>]*src="([^"]+)"')
           docs = [
               Path("README.md"),
+              Path("README.zh-CN.md"),
               Path("SECURITY.md"),
               Path("CONTRIBUTING.md"),
               Path("CHANGELOG.md"),
               Path("delaunay-stretch-factor/README.md"),
+              Path("delaunay-stretch-factor/chains/README.md"),
+              Path("delaunay-stretch-factor/direct/README.md"),
               Path("engine/ramulus-v6/README.md"),
           ]
           broken = []
@@ -132,10 +135,10 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
-          cache-dependency-path: "delaunay-stretch-factor/verification/requirements.txt"
+          cache-dependency-path: "delaunay-stretch-factor/requirements.txt"
 
       - name: Install verification dependencies
-        run: python3 -m pip install -r delaunay-stretch-factor/verification/requirements.txt
+        run: python3 -m pip install -r delaunay-stretch-factor/requirements.txt
 
       - name: Verify embedded SHA-256 certificate checksums
         run: |
@@ -144,14 +147,8 @@ jobs:
           import json
           from pathlib import Path
 
-          root = Path("delaunay-stretch-factor/verification")
-          expected_links = [
-              ("chains/section05/results/geometry_256.json", ("source_hashes", "interval_flow.py"), "chains/section05/interval_flow.py"),
-              ("chains/section05/results/geometry_256.json", ("source_hashes", "certify_geometry.py"), "chains/section05/certify_geometry.py"),
-              ("chains/section06/results/symbolic_checks.json", ("script_sha256",), "chains/section06/symbolic_checks.py"),
-              ("chains/section06/results/terminal_256.json", ("source_sha256",), "chains/section05/results/geometry_256.json"),
-              ("chains/section06/results/terminal_256.json", ("script_sha256",), "chains/section06/certify_terminal.py"),
-              ("chains/section12/certificate.json", ("source",), "chains/section12/certify.py"),
+          base = Path("delaunay-stretch-factor")
+          equations_links = [
               ("equations/results/coupled_contact_256.json", ("sources", "certify_coupled_contact.py"), "equations/certify_coupled_contact.py"),
               ("equations/results/coupled_contact_256.json", ("sources", "coupled_contact_inputs.json"), "equations/results/coupled_contact_inputs.json"),
               ("equations/results/price_branch_256.json", ("source_root_sha256",), "equations/results/coupled_contact_256.json"),
@@ -168,24 +165,40 @@ jobs:
               ("equations/results/uniform_support_256.json", ("sources", "certify_coupled_contact.py"), "equations/certify_coupled_contact.py"),
               ("equations/results/uniform_support_256.json", ("sources", "sharp_core_interval.py"), "equations/sharp_core_interval.py"),
           ]
+          chains_links = [
+              ("chains/section05/results/geometry_256.json", ("source_hashes", "interval_flow.py"), "chains/section05/interval_flow.py"),
+              ("chains/section05/results/geometry_256.json", ("source_hashes", "certify_geometry.py"), "chains/section05/certify_geometry.py"),
+              ("chains/section06/results/symbolic_checks.json", ("script_sha256",), "chains/section06/symbolic_checks.py"),
+              ("chains/section06/results/terminal_256.json", ("source_sha256",), "chains/section05/results/geometry_256.json"),
+              ("chains/section06/results/terminal_256.json", ("script_sha256",), "chains/section06/certify_terminal.py"),
+              ("chains/section12/certificate.json", ("source",), "chains/section12/certify.py"),
+          ]
+          expected_links = [("chains", link) for link in equations_links + chains_links]
+          expected_links += [("direct", link) for link in equations_links]
 
-          for cert_rel, keys, target_rel in expected_links:
+          for proof, (cert_rel, keys, target_rel) in expected_links:
+              root = base / proof / "verification"
               obj = json.loads((root / cert_rel).read_text(encoding="utf-8"))
               for k in keys:
                   obj = obj[k]
               actual = hashlib.sha256((root / target_rel).read_bytes()).hexdigest()
-              assert obj == actual, f"SHA-256 mismatch in {cert_rel} -> {target_rel}: expected {obj}, got {actual}"
+              assert obj == actual, f"SHA-256 mismatch in {proof}: {cert_rel} -> {target_rel}: expected {obj}, got {actual}"
+
+          for name in sorted(p.relative_to(base / "chains/verification/equations") for p in (base / "chains/verification/equations").rglob("*") if p.is_file()):
+              a = (base / "chains/verification/equations" / name).read_bytes()
+              b = (base / "direct/verification/equations" / name).read_bytes()
+              assert a == b, f"The two copies of equations/{name} differ"
 
           print(f"PASS all {len(expected_links)} embedded SHA-256 certificate checksums")
           PY
 
       - name: Run fast symbolic and exact-rational proof verifiers
         run: |
-          (cd delaunay-stretch-factor/verification/equations && python3 -B symbolic_checks.py)
-          (cd delaunay-stretch-factor/verification/chains && python3 -B section06/symbolic_checks.py --replay)
-          (cd delaunay-stretch-factor/verification/direct && python3 -B section05/verify.py)
-          (cd delaunay-stretch-factor/verification/direct && python3 -B section06/verify.py)
-          (cd delaunay-stretch-factor/verification/direct && python3 -B section07/verify.py)
+          (cd delaunay-stretch-factor/chains/verification/equations && python3 -B symbolic_checks.py)
+          (cd delaunay-stretch-factor/chains/verification/chains && python3 -B section06/symbolic_checks.py --replay)
+          (cd delaunay-stretch-factor/direct/verification/direct && python3 -B section05/verify.py)
+          (cd delaunay-stretch-factor/direct/verification/direct && python3 -B section06/verify.py)
+          (cd delaunay-stretch-factor/direct/verification/direct && python3 -B section07/verify.py)
 
       - name: Ensure stored certificates remain unchanged
         run: git diff --exit-code delaunay-stretch-factor/

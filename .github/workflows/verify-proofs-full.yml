@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   verify-all-proofs:
-    name: Run All 14 Delaunay Proof Verifiers (Python 3.12)
+    name: Run All Delaunay Proof Verifiers (Python 3.12)
     runs-on: ubuntu-latest
 
     steps:
@@ -20,36 +20,16 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
-          cache-dependency-path: "delaunay-stretch-factor/verification/requirements.txt"
+          cache-dependency-path: "delaunay-stretch-factor/requirements.txt"
 
       - name: Install exact verification dependencies
-        run: python3 -m pip install -r delaunay-stretch-factor/verification/requirements.txt
+        run: python3 -m pip install -r delaunay-stretch-factor/requirements.txt
 
-      - name: Verify shared equations (Sections 4.2-4.6 / 2.2-2.6)
-        working-directory: delaunay-stretch-factor/verification/equations
-        run: |
-          python3 -B replay.py
-          python3 -B symbolic_checks.py
+      - name: Verify the proof through chains of disks (8 programs)
+        run: bash delaunay-stretch-factor/chains/verify_all.sh
 
-      - name: Verify proof_chains.pdf numerical steps (Sections 5, 6, 7, 12)
-        working-directory: delaunay-stretch-factor/verification/chains
-        run: |
-          python3 -B section05/certify_geometry.py --replay
-          python3 -B section06/certify_terminal.py --replay
-          python3 -B section06/symbolic_checks.py --replay
-          python3 -B section07/certify.py
-          python3 -B section12/certify.py
-
-      - name: Verify proof_direct.pdf numerical steps (Sections 3, 5, 6, 7, 14, 15)
-        working-directory: delaunay-stretch-factor/verification/direct
-        run: |
-          python3 -B section03/certify_window.py
-          python3 -B section05/verify.py
-          python3 -B section06/verify.py
-          python3 -B section07/verify.py
-          python3 -B section14/certify_continuation.py
-          python3 -B section14/certify_support.py
-          python3 -B section15/verify.py
+      - name: Verify the direct proof (10 programs)
+        run: bash delaunay-stretch-factor/direct/verify_all.sh
 
       - name: Ensure stored verification certificates remain byte-identical
         run: git diff --exit-code delaunay-stretch-factor/

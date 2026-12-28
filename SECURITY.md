@@ -2,16 +2,16 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in **Ramulus** (such as sandbox escape, unintended credential exposure, command injection, or protocol-enforcement bypass in `qloop` or `engine/ramulus-v6`), please report it responsibly rather than opening a public issue:
+If you discover a security vulnerability in **Ramulux** (such as sandbox escape, unintended credential exposure, command injection, or protocol-enforcement bypass in `qloop` or `engine/ramulus-v6`), please report it responsibly rather than opening a public issue:
 
-- **Preferred:** Use GitHub's [Private Vulnerability Reporting](https://github.com/MoGuanlin/Ramulus/security/advisories/new) on this repository.
-- **Email:** Contact the authors at `moguanlin@mail.ustc.edu.cn` or `huding@ustc.edu.cn` with `[Ramulus Security]` in the subject line.
+- **Preferred:** Use GitHub's [Private Vulnerability Reporting](https://github.com/MoGuanlin/ramulux/security/advisories/new) on this repository.
+- **Email:** Contact the authors at `moguanlin@mail.ustc.edu.cn` or `huding@ustc.edu.cn` with `[Ramulux Security]` in the subject line.
 
 Please include the affected component (`qloop` or `engine/ramulus-v6`), OS and Codex CLI version, reproduction steps, and potential impact. We will acknowledge receipt and coordinate disclosure as quickly as possible.
 
 ## Operational Security Guidance
 
-Ramulus orchestrates autonomous coding agents (`codex`) that execute shell commands, write scripts, and download datasets or references. Treat every campaign workspace as untrusted code execution and follow these precautions:
+Ramulux orchestrates autonomous coding agents (`codex`) that execute shell commands, write scripts, and download datasets or references. Treat every campaign workspace as untrusted code execution and follow these precautions:
 
 1. **Use an isolated container or VM.** Run long research campaigns inside a dedicated Linux container or VM that does **not** mount personal SSH keys, cloud credentials, browser profiles, or unrelated repositories.
 2. **Use a spend-limited API key.**

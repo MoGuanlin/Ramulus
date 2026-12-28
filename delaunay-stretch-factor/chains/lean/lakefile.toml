@@ -1,0 +1,16 @@
+name = "delaunay_exact_stretch_lean"
+version = "0.1.0"
+defaultTargets = ["DelaunayStretch"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "DelaunayStretch"

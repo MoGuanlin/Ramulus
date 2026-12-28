@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "If you use Ramulus or the Delaunay stretch factor proofs and verification programs in your research, please cite our paper."
-title: "Ramulus: A Multi-Agent System for Sustained Research, from First Idea to Closure"
+message: "If you use Ramulux or the Delaunay stretch factor proofs and verification programs in your research, please cite our paper."
+title: "Ramulux: A Multi-Agent System for Sustained Research, from First Idea to Closure"
 type: software
-version: "1.0.0"
-date-released: "2026-12-26"
+version: "1.1.0"
+date-released: "2026-12-28"
 license: Apache-2.0
-repository-code: "https://github.com/MoGuanlin/Ramulus"
+repository-code: "https://github.com/MoGuanlin/ramulux"
 url: "https://arxiv.org/abs/2612.41435"
 keywords:
   - multi-agent systems

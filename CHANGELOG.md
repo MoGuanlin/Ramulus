@@ -1,14 +1,19 @@
 # Changelog
 
-All notable changes to **Ramulus** are documented in this file.
+All notable changes to **Ramulux** are documented in this file.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-28
 
 ### Added
-- `delaunay-stretch-factor/verify_all.sh` runs the 14 verification programs with one command.
+- Lean 4 formalizations of the main theorems of the two proofs of the exact stretch factor, in `delaunay-stretch-factor/chains/lean/` and `delaunay-stretch-factor/direct/lean/`, and the programs `lean_hypotheses.py` that prove their numerical hypotheses with interval arithmetic.
+- `delaunay-stretch-factor/verify_all.sh` runs the verification programs of both proofs with one command.
+- `README.zh-CN.md`, the README in Chinese.
 - `docs/`: from the paper to the code, the question loop, and its configuration.
+- Release assets: `delaunay-stretch-factor.zip` with the two proofs, their Lean formalizations and their verification programs, and `ramulux-1.1.0.zip` with the system.
 
 ### Changed
+- The system and the repository are now called Ramulux (枝索). The paper, the engine and its commands keep the earlier name, Ramulus.
+- `delaunay-stretch-factor/` has one folder for each proof, `chains/` and `direct/`. Each folder holds the document, the Lean formalization and the verification programs of its proof.
 - New README and figures. The detailed instructions have moved to `docs/`.
 
 ## [1.0.0] - 2026-12-26

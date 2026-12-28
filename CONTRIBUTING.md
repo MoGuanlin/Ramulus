@@ -1,6 +1,6 @@
-# Contributing to Ramulus
+# Contributing to Ramulux
 
-Thank you for your interest in **Ramulus**! We welcome bug reports, documentation improvements, new topic packs, and problem packs.
+Thank you for your interest in **Ramulux**! We welcome bug reports, documentation improvements, new topic packs, and problem packs.
 
 ## Ways to Contribute
 
@@ -15,7 +15,7 @@ Please preserve these design invariants in all pull requests:
 1. **Zero third-party runtime dependencies:** Both `qloop/` and `engine/ramulus-v6/` must run on Python 3.10+ using the Python standard library only.
 2. **Engine integrity hash (`engine/ENGINE.json`):** `qloop` verifies the vendored inner engine against `engine/ENGINE.json`. If you modify any file under `engine/ramulus-v6/ramulus/`, update `engine/ENGINE.json` (`tree_hash` and `files`) so the vendored-engine check continues to pass.
 3. **Rule-ledger coverage (`rules.json`):** Every rule in `engine/ramulus-v6/ramulus/protocol/rules.json` with tier `code` or `permission` must map to at least one enforcement mechanism (`ramulus rules` reports `0` unenforced code/permission rules).
-4. **Proof verification immutability:** Do not modify files under `delaunay-stretch-factor/verification/` unless fixing a verified issue, in which case all stored SHA-256 checksums and all 14 verification commands in [delaunay-stretch-factor/README.md](delaunay-stretch-factor/README.md) must pass without error.
+4. **Proof verification immutability:** Do not modify files under `delaunay-stretch-factor/chains/` or `delaunay-stretch-factor/direct/` unless fixing a verified issue, in which case all stored SHA-256 checksums and the script `delaunay-stretch-factor/verify_all.sh` must pass without error, and the Lean projects must still build.
 5. **Executable scripts and LF line endings:** Keep `qloop.sh` executable (`chmod +x qloop.sh`) and use LF (`\n`) line endings across all source, script, and documentation files.
 6. **Never commit secrets or run outputs:** Keep `config/secrets.env` and `runs/` untracked (both are in `.gitignore`).
 
@@ -40,8 +40,8 @@ ramulus rules
 ramulus render --pack engine/ramulus-v6/problems/three_dim_emst --out /tmp/ramulus-render-check
 ```
 
-If your PR touches `delaunay-stretch-factor/verification/`, also run the full verification suite documented in [delaunay-stretch-factor/README.md](delaunay-stretch-factor/README.md) (Python 3.11+, `python-flint==0.8.0`, `sympy==1.12`).
+If your PR touches `delaunay-stretch-factor/`, also run the full verification suite documented in [delaunay-stretch-factor/README.md](delaunay-stretch-factor/README.md) (Python 3.11+, `python-flint==0.8.0`, `sympy==1.12`).
 
 ## License
 
-By contributing to Ramulus, you agree that your contributions will be licensed under the [Apache License 2.0](LICENSE).
+By contributing to Ramulux, you agree that your contributions will be licensed under the [Apache License 2.0](LICENSE).

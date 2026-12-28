@@ -4,8 +4,8 @@ contact_links:
     url: https://arxiv.org/abs/2612.41435
     about: 'Read "Ramulus: A Multi-Agent System for Sustained Research, from First Idea to Closure".'
   - name: Delaunay Proof Verification Guide
-    url: https://github.com/MoGuanlin/Ramulus/blob/main/delaunay-stretch-factor/README.md
-    about: Instructions for reproducing all 14 interval-arithmetic and symbolic proof verifiers.
+    url: https://github.com/MoGuanlin/ramulux/blob/main/delaunay-stretch-factor/README.md
+    about: Instructions for running the verification programs and checking the Lean theorems of the two proofs.
   - name: Security Vulnerability Reporting
-    url: https://github.com/MoGuanlin/Ramulus/blob/main/SECURITY.md
+    url: https://github.com/MoGuanlin/ramulux/blob/main/SECURITY.md
     about: Report security issues privately rather than opening a public issue.
