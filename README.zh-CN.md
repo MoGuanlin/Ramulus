@@ -1,14 +1,20 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/banner-light.svg">
-    <img src="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/banner-light.svg" width="100%" alt="枝索 Ramulux：面向持续研究的多智能体系统，从最初的想法到闭合">
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/banner-light.svg">
+    <img src="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/banner-light.svg" width="100%" alt="枝索 Ramulux：面向持续研究的多智能体系统，从最初的想法到闭合">
   </picture>
 </p>
 
 <p align="center"><a href="https://github.com/MoGuanlin/ramulux">English</a> | <b>简体中文</b></p>
 
-<p align="center">因枝以振叶，观澜而索源。</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/motto-zh-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/motto-zh-light.svg">
+    <img src="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/motto-zh-light.svg" width="440" alt="因枝以振叶，观澜而索源。">
+  </picture>
+</p>
 
 <p align="center">
   <a href="https://arxiv.org/abs/2612.41435"><img alt="arXiv:2612.41435" src="https://img.shields.io/badge/arXiv-2612.41435-b31b1b.svg"></a>
@@ -48,9 +54,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/bounds-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/bounds-light.svg">
-    <img src="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/bounds-light.svg" width="94%" alt="1987 年至本工作平面 Delaunay 三角剖分最坏情况伸展因子的历次上下界与精确值 1.5934986...">
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/bounds-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/bounds-light.svg">
+    <img src="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/bounds-light.svg" width="94%" alt="1987 年至本工作平面 Delaunay 三角剖分最坏情况伸展因子的历次上下界与精确值 1.5934986...">
   </picture>
 </p>
 
@@ -73,9 +79,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/system-zh-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/system-zh-light.svg">
-    <img src="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/system-zh-light.svg" width="100%" alt="枝索双层架构与节点内部结构：外层出题循环在初步尝试阶段调用内层短程探索；内层由全新智能体向不含大模型的确定性引擎提交报告，维护显式研究树；每个节点包含命题契约、证明与外部引文、独立核验与修复抢救以及只读锁定状态。">
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/system-zh-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/system-zh-light.svg">
+    <img src="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@44b5f6a/assets/system-zh-light.svg" width="100%" alt="枝索双层架构与节点内部结构：外层出题循环在初步尝试阶段调用内层短程探索；内层由全新智能体向不含大模型的确定性引擎提交报告，维护显式研究树；每个节点包含命题契约、证明与外部引文、独立核验与修复抢救以及只读锁定状态。">
   </picture>
 </p>
 
