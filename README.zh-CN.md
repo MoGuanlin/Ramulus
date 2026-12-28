@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<p align="center"><a href="README.md">English</a> | <b>简体中文</b></p>
+<p align="center"><a href="https://github.com/MoGuanlin/ramulux">English</a> | <b>简体中文</b></p>
 
 <p align="center">因枝以振叶，观澜而索源。</p>
 
@@ -73,9 +73,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/system-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/system-light.svg">
-    <img src="assets/system-light.svg" width="100%" alt="枝索双层架构与节点内部结构：外层出题循环在初步尝试阶段调用内层短程探索；内层由全新智能体向不含大模型的确定性引擎提交报告，维护显式研究树；每个节点包含命题契约、证明与外部引文、独立核验与修复抢救以及只读锁定状态。">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/system-zh-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/system-zh-light.svg">
+    <img src="assets/system-zh-light.svg" width="100%" alt="枝索双层架构与节点内部结构：外层出题循环在初步尝试阶段调用内层短程探索；内层由全新智能体向不含大模型的确定性引擎提交报告，维护显式研究树；每个节点包含命题契约、证明与外部引文、独立核验与修复抢救以及只读锁定状态。">
   </picture>
 </p>
 
