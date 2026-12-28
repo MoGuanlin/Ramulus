@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-    <img src="assets/banner-light.svg" width="100%" alt="Ramulux: a multi-agent system for sustained research, from first idea to closure">
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/banner-light.svg">
+    <img src="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/banner-light.svg" width="100%" alt="Ramulux: a multi-agent system for sustained research, from first idea to closure">
   </picture>
 </p>
 
@@ -48,9 +48,9 @@ For nearly four decades, the worst-case stretch factor of planar Delaunay triang
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/bounds-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/bounds-light.svg">
-    <img src="assets/bounds-light.svg" width="94%" alt="Upper and lower bounds on the worst-case stretch factor of planar Delaunay triangulations from 1987 to this work, converging to 1.5934986...">
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/bounds-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/bounds-light.svg">
+    <img src="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/bounds-light.svg" width="94%" alt="Upper and lower bounds on the worst-case stretch factor of planar Delaunay triangulations from 1987 to this work, converging to 1.5934986...">
   </picture>
 </p>
 
@@ -73,9 +73,9 @@ Beyond solving given problems, Ramulux also formulates and screens research ques
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/system-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/system-light.svg">
-    <img src="assets/system-light.svg" width="100%" alt="How Ramulux works: the outer question loop invokes a short campaign on the inner engine as a first attempt; inside a campaign, fresh selector, prover, and checker agents submit reports to a deterministic engine that is the sole writer of the research tree; each claim node holds a contract, proof and verified external papers, independent check with repair or salvage, and locked reusable state.">
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/system-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/system-light.svg">
+    <img src="https://cdn.jsdelivr.net/gh/MoGuanlin/ramulux@3c14662/assets/system-light.svg" width="100%" alt="How Ramulux works: the outer question loop invokes a short campaign on the inner engine as a first attempt; inside a campaign, fresh selector, prover, and checker agents submit reports to a deterministic engine that is the sole writer of the research tree; each claim node holds a contract, proof and verified external papers, independent check with repair or salvage, and locked reusable state.">
   </picture>
 </p>
 
