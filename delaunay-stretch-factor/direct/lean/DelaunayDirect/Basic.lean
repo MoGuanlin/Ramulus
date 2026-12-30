@@ -1,367 +1,278 @@
 module
 
+public import DelaunayDirect.Basic.WeightedGraph
+public import Mathlib.Analysis.Convex.PathConnected
+public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
-public import Mathlib.Geometry.Euclidean.Sphere.Power
-public import Mathlib.Geometry.Euclidean.Triangle
+public import Mathlib.Geometry.Euclidean.Sphere.Basic
+import Mathlib.Tactic.Ring
 
-@[expose] public section
-
-noncomputable section
+@[expose] public noncomputable section
 
 namespace DelaunayDirect
+open scoped InnerProductSpace
 
-open EuclideanGeometry
+abbrev Pt := EuclideanSpace ℝ (Fin 2)
 
-abbrev Point := EuclideanSpace ℝ (Fin 2)
+def x (p : Pt) : ℝ := p 0
+def y (p : Pt) : ℝ := p 1
 
-structure GeneralPosition (S : Finset Point) : Prop where
-  no_three : ∀ x y z : S, x ≠ y → x ≠ z → y ≠ z →
-    ¬ Collinear ℝ ({↑x, ↑y, ↑z} : Set Point)
-  no_four : ∀ x y z w : S, x ≠ y → x ≠ z → x ≠ w → y ≠ z → y ≠ w → z ≠ w →
-    ¬ Cospherical ({↑x, ↑y, ↑z, ↑w} : Set Point)
+theorem dist_sq_coordinates (p q : Pt) :
+    dist p q ^ 2 = (x p - x q) ^ 2 + (y p - y q) ^ 2 := by
+  simp [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, x, y]
 
-variable {S : Finset Point}
+structure Disk where
+  center : Pt
+  radius : ℝ
+  radius_pos : 0 < radius
 
-def Consecutive (x y : S) : Prop :=
-  x ≠ y ∧ ∀ z : S, ¬ Sbtw ℝ (x : Point) (z : Point) (y : Point)
+namespace Disk
 
-def Compatible (G : SimpleGraph S) (x y : S) : Prop :=
-  ∀ ⦃u v : S⦄, G.Adj u v → ∀ ⦃z : Point⦄,
-    Sbtw ℝ (x : Point) z (y : Point) → Sbtw ℝ (u : Point) z (v : Point) →
-    s(x, y) = s(u, v)
+def circle (O : Disk) : Set Pt := Metric.sphere O.center O.radius
+def openDisk (O : Disk) : Set Pt := Metric.ball O.center O.radius
+def closedDisk (O : Disk) : Set Pt := Metric.closedBall O.center O.radius
 
-def EmptyCircle (S : Finset Point) (c : Sphere Point) : Prop :=
-  ∀ z : S, c.radius ≤ dist (z : Point) c.center
+def power (O : Disk) (p : Pt) : ℝ := dist p O.center ^ 2 - O.radius ^ 2
 
-structure LegalDelaunay (S : Finset Point) where
-  card_ge : 2 ≤ S.card
-  graph : SimpleGraph S
-  clear : ∀ ⦃x y⦄, graph.Adj x y → Consecutive x y
-  noncrossing : ∀ ⦃x y⦄, graph.Adj x y → Compatible graph x y
-  maximal : ∀ ⦃x y⦄, Consecutive x y → Compatible graph x y → graph.Adj x y
-  empty_circle : ∀ ⦃x y⦄, graph.Adj x y →
-    ∃ c : Sphere Point, (x : Point) ∈ c ∧ (y : Point) ∈ c ∧ EmptyCircle S c
+variable (O : Disk) (p : Pt)
 
-def powerDifference (c d : Sphere Point) : Point →ᵃ[ℝ] ℝ :=
-  AffineMap.mk' (fun x => c.power x - d.power x)
-    ((2 : ℝ) • innerₗ Point (d.center - c.center)) 0 fun x => by
-      simp only [Sphere.power, dist_eq_norm, norm_sub_sq_real, vsub_eq_sub, sub_zero,
-        LinearMap.smul_apply, innerₗ_apply_apply, smul_eq_mul, vadd_eq_add, inner_sub_left,
-        real_inner_comm, inner_zero_left, norm_zero]
-      ring
+theorem mem_circle : p ∈ O.circle ↔ dist p O.center = O.radius := Metric.mem_sphere
+theorem mem_openDisk : p ∈ O.openDisk ↔ dist p O.center < O.radius := Metric.mem_ball
+theorem mem_closedDisk : p ∈ O.closedDisk ↔ dist p O.center ≤ O.radius := Metric.mem_closedBall
 
-@[simp] theorem powerDifference_apply (c d : Sphere Point) (x : Point) :
-    powerDifference c d x = c.power x - d.power x := rfl
+theorem power_eq_zero_iff : O.power p = 0 ↔ p ∈ O.circle := by
+  rw [power, sub_eq_zero, sq_eq_sq₀ dist_nonneg O.radius_pos.le, mem_circle]
 
-namespace EmptyCircle
+theorem power_neg_iff : O.power p < 0 ↔ p ∈ O.openDisk := by
+  rw [power, sub_neg, sq_lt_sq₀ dist_nonneg O.radius_pos.le, mem_openDisk]
 
-theorem consecutive {c : Sphere Point} (hc : EmptyCircle S c) {x y : S} (hxy : x ≠ y)
-    (hx : (x : Point) ∈ c) (hy : (y : Point) ∈ c) : Consecutive x y := by
-  refine ⟨hxy, fun z hz => ?_⟩
-  exact (c.dist_center_lt_radius_of_sbtw hx hy hz).not_ge ((hc z).trans_eq (dist_comm _ _))
+theorem power_nonpos_iff : O.power p ≤ 0 ↔ p ∈ O.closedDisk := by
+  rw [power, sub_nonpos, sq_le_sq₀ dist_nonneg O.radius_pos.le, mem_closedDisk]
 
-private theorem compare_chord {c d : Sphere Point} {a b z : Point}
-    (ha : a ∈ c) (hb : b ∈ c) (hz : Sbtw ℝ a z b)
-    (hda : 0 ≤ d.power a) (hdb : 0 ≤ d.power b) :
-    c.power z ≤ d.power z ∧ (d.power z ≤ c.power z → d.power a = 0 ∧ d.power b = 0) := by
-  obtain ⟨r, ⟨hr, hr'⟩, rfl⟩ := hz.mem_image_Ioo
-  have he : d.power (AffineMap.lineMap a b r) - c.power (AffineMap.lineMap a b r) =
-      (1 - r) * (d.power a - c.power a) + r * (d.power b - c.power b) := by
-    simpa only [powerDifference_apply, AffineMap.lineMap_apply_ring] using
-      (powerDifference d c).apply_lineMap a b r
-  have hc {p : Point} : c.power p = 0 ↔ p ∈ c :=
-    Sphere.power_eq_zero_iff_mem_sphere (Sphere.radius_nonneg_of_mem ha)
-  rw [hc.mpr ha, hc.mpr hb, sub_zero, sub_zero] at he
-  have h₁ := mul_nonneg (sub_nonneg.mpr hr'.le) hda
-  have h₂ := mul_nonneg hr.le hdb
-  refine ⟨sub_nonneg.mp (he.symm ▸ add_nonneg h₁ h₂), fun h => ?_⟩
-  have hzero := sub_nonpos.mpr h
-  rw [he] at hzero
-  exact ⟨(mul_eq_zero.mp (le_antisymm (by linarith) h₁)).resolve_left (sub_pos.mpr hr').ne',
-    (mul_eq_zero.mp (le_antisymm (by linarith) h₂)).resolve_left hr.ne'⟩
+theorem power_sub (O' : Disk) :
+    O.power p - O'.power p = 2 * ⟪O'.center - O.center, p⟫_ℝ +
+      ‖O.center‖ ^ 2 - O.radius ^ 2 - ‖O'.center‖ ^ 2 + O'.radius ^ 2 := by
+  simp only [power, dist_eq_norm, norm_sub_sq_real, inner_sub_left,
+    real_inner_comm p O.center, real_inner_comm p O'.center]
+  ring
 
-theorem mem_of_chord_intersection {c d : Sphere Point} (hc : EmptyCircle S c)
-    (hd : EmptyCircle S d) {x y u v : S} {z : Point}
-    (hx : (x : Point) ∈ c) (hy : (y : Point) ∈ c)
-    (hu : (u : Point) ∈ d) (hv : (v : Point) ∈ d)
-    (hxy : Sbtw ℝ (x : Point) z (y : Point)) (huv : Sbtw ℝ (u : Point) z (v : Point)) :
-    (u : Point) ∈ c ∧ (v : Point) ∈ c := by
-  have hr := Sphere.radius_nonneg_of_mem hx
-  have hp (w : S) := (Sphere.power_nonneg_iff_radius_le_dist_center hr).mpr (hc w)
-  have hq (w : S) := (Sphere.power_nonneg_iff_radius_le_dist_center
-    (Sphere.radius_nonneg_of_mem hu)).mpr (hd w)
-  have hle := (compare_chord hx hy hxy (hq x) (hq y)).1
-  simp only [← Sphere.power_eq_zero_iff_mem_sphere hr]
-  exact (compare_chord hu hv huv (hp u) (hp v)).2 hle
+end Disk
 
-end EmptyCircle
+structure Triangle where
+  vertices : Finset Pt
+  card_vertices : vertices.card = 3
+  circumdisk : Disk
+  on_circle : (vertices : Set Pt) ⊆ circumdisk.circle
 
-namespace LegalDelaunay
+namespace Triangle
 
-variable (D : LegalDelaunay S) {x y : S}
+def region (T : Triangle) : Set Pt := convexHull ℝ (T.vertices : Set Pt)
 
-theorem adj_of_strict_empty_circle (hxy : x ≠ y) {c : Sphere Point}
-    (hx : (x : Point) ∈ c) (hy : (y : Point) ∈ c)
-    (hout : ∀ z : S, z ≠ x → z ≠ y → c.radius < dist (z : Point) c.center) :
-    D.graph.Adj x y := by
-  have hc : EmptyCircle S c := by
-    intro z
-    by_cases hzx : z = x
-    · exact hzx.symm ▸ (mem_sphere.mp hx).ge
-    by_cases hzy : z = y
-    · exact hzy.symm ▸ (mem_sphere.mp hy).ge
-    exact (hout z hzx hzy).le
-  have only_endpoints (z : S) (hz : (z : Point) ∈ c) : z = x ∨ z = y := by
-    by_contra! h
-    exact (hout z h.1 h.2).not_ge (mem_sphere.mp hz).le
-  refine D.maximal (hc.consecutive hxy hx hy) ?_
-  intro u v huv z hxy' huv'
-  obtain ⟨d, hu, hv, hd⟩ := D.empty_circle huv
-  obtain ⟨hu', hv'⟩ := hc.mem_of_chord_intersection hd hx hy hu hv hxy' huv'
-  have hne := huv.ne
-  rw [Sym2.eq_iff]
-  grind [only_endpoints u hu', only_endpoints v hv']
+theorem isClosed_region (T : Triangle) : IsClosed T.region :=
+  T.vertices.finite_toSet.isClosed_convexHull ℝ
 
-theorem exists_in_diameter (hxy : x ≠ y) (hn : ¬ D.graph.Adj x y) :
-    ∃ z : S, z ≠ x ∧ z ≠ y ∧
-      dist (z : Point) (midpoint ℝ (x : Point) (y : Point)) ≤ dist x y / 2 := by
-  by_contra! h
-  have hd := Sphere.isDiameter_ofDiameter (x : Point) (y : Point)
-  exact hn (D.adj_of_strict_empty_circle hxy hd.left_mem hd.right_mem h)
+theorem vertex_mem_region (T : Triangle) {p : Pt} (hp : p ∈ T.vertices) : p ∈ T.region :=
+  subset_convexHull ℝ _ hp
 
-theorem pair_induction (P : S → S → Prop) (refl : ∀ x, P x x)
-    (edge : ∀ x y, D.graph.Adj x y → P x y)
-    (split : ∀ x y z : S, x ≠ y → z ≠ x → z ≠ y →
-      dist (z : Point) (midpoint ℝ (x : Point) (y : Point)) ≤ dist x y / 2 →
-      P x z → P z y → P x y) (p q : S) : P p q := by
-  by_contra hpq
-  let T := {r : S × S // ¬ P r.1 r.2}
-  have : Nonempty T := ⟨⟨(p, q), hpq⟩⟩
-  obtain ⟨⟨⟨x, y⟩, hbad⟩, hmin⟩ := Finite.exists_min (fun r : T => dist r.val.1 r.val.2)
-  have ih (a b : S) (hlt : dist a b < dist x y) : P a b := by
-    by_contra hab
-    exact hlt.not_ge (hmin ⟨(a, b), hab⟩)
-  have hxy : x ≠ y := fun e => hbad (e ▸ refl x)
-  obtain ⟨z, hzx, hzy, hz⟩ := D.exists_in_diameter hxy (fun h => hbad (edge x y h))
-  have h := dist_sq_add_dist_sq_eq_two_mul_dist_midpoint_sq_add_half_dist_sq
-    (z : Point) (x : Point) (y : Point)
-  change dist z x ^ 2 + dist z y ^ 2 = 2 * (_ + (dist x y / 2) ^ 2) at h
-  have hsq := (sq_le_sq₀ dist_nonneg (div_nonneg dist_nonneg zero_le_two)).mpr hz
-  apply hbad
-  refine split x y z hxy hzx hzy hz (ih x z ?_) (ih z y ?_)
-  · rw [dist_comm x z]
-    apply (sq_lt_sq₀ dist_nonneg dist_nonneg).mp
-    nlinarith only [h, hsq, sq_pos_of_pos (dist_pos.mpr hzy)]
-  · apply (sq_lt_sq₀ dist_nonneg dist_nonneg).mp
-    nlinarith only [h, hsq, sq_pos_of_pos (dist_pos.mpr hzx)]
+theorem noncollinear (T : Triangle) : ¬Collinear ℝ (T.vertices : Set Pt) := by
+  classical
+  have hc : EuclideanGeometry.Cospherical (T.vertices : Set Pt) :=
+    ⟨T.circumdisk.center, T.circumdisk.radius, fun _ hp => T.on_circle hp⟩
+  obtain ⟨a, b, c, hab, hac, hbc, he⟩ := Finset.card_eq_three.mp T.card_vertices
+  rw [he, Finset.coe_insert, Finset.coe_insert, Finset.coe_singleton] at hc ⊢
+  exact affineIndependent_iff_not_collinear_set.mp (hc.affineIndependent_of_ne hab hac hbc)
 
-theorem preconnected : D.graph.Preconnected :=
-  D.pair_induction D.graph.Reachable SimpleGraph.Reachable.refl (fun _ _ h => h.reachable)
-    (fun _ _ _ _ _ _ _ h₁ h₂ => h₁.trans h₂)
+end Triangle
 
-end LegalDelaunay
+structure DelaunayTriangulation (S : Finset Pt) where
+  triangles : Finset Triangle
+  nonempty : triangles.Nonempty
+  vertices_subset : ∀ T ∈ triangles, T.vertices ⊆ S
+  uses_sites : ∀ p ∈ S, ∃ T ∈ triangles, p ∈ T.vertices
+  cover : ∀ p ∈ convexHull ℝ (S : Set Pt), ∃ T ∈ triangles, p ∈ T.region
+  common_face : ∀ T ∈ triangles, ∀ U ∈ triangles,
+    T.region ∩ U.region = convexHull ℝ ((T.vertices : Set Pt) ∩ (U.vertices : Set Pt))
+  empty_disk : ∀ T ∈ triangles, ∀ p ∈ S, p ∉ T.circumdisk.openDisk
 
-def Admissible (D : LegalDelaunay S) (h : S → ℝ) : Prop :=
-  ∀ ⦃x y : S⦄, D.graph.Adj x y → |h x - h y| ≤ dist x y
+namespace DelaunayTriangulation
 
-def edgeLength : Sym2 S → ℝ := Sym2.lift ⟨dist, dist_comm⟩
+def single (T : Triangle) : DelaunayTriangulation T.vertices where
+  triangles := {T}
+  nonempty := Finset.singleton_nonempty _
+  vertices_subset := by simp
+  uses_sites := by simp
+  cover := by simp [Triangle.region]
+  common_face := by simp [Triangle.region]
+  empty_disk := by
+    intro U hU p hp
+    have hUT := Finset.mem_singleton.mp hU
+    subst U
+    exact fun h => ((T.circumdisk.mem_openDisk p).mp h).ne
+      ((T.circumdisk.mem_circle p).mp (T.on_circle hp))
 
-def walkLength {G : SimpleGraph S} {x y : S} (w : G.Walk x y) : ℝ :=
-  (w.edges.map edgeLength).sum
+variable {S : Finset Pt} (D : DelaunayTriangulation S)
 
-section Walk
+include D in
+theorem noncollinear : ¬Collinear ℝ (S : Set Pt) := by
+  obtain ⟨T, hT⟩ := D.nonempty
+  exact fun h => T.noncollinear (h.subset (D.vertices_subset T hT))
 
-variable {G : SimpleGraph S} {x y z : S}
+theorem power_nonneg {T : Triangle} (hT : T ∈ D.triangles) {p : Pt} (hp : p ∈ S) :
+    0 ≤ T.circumdisk.power p :=
+  le_of_not_gt fun h => D.empty_disk T hT p hp ((T.circumdisk.power_neg_iff p).mp h)
 
-@[simp] theorem walkLength_nil (x : S) : walkLength (G := G) (.nil : G.Walk x x) = 0 := rfl
+def graph : SimpleGraph S where
+  Adj u v := u ≠ v ∧ ∃ T ∈ D.triangles, u.val ∈ T.vertices ∧ v.val ∈ T.vertices
+  symm := ⟨by
+    rintro u v ⟨hne, T, hT, hu, hv⟩
+    exact ⟨hne.symm, T, hT, hv, hu⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
 
-@[simp] theorem walkLength_cons (h : G.Adj x y) (w : G.Walk y z) :
-    walkLength (w.cons h) = dist x y + walkLength w := rfl
+theorem reachable_of_triangle {T : Triangle} (hT : T ∈ D.triangles) {u v : S}
+    (hu : u.val ∈ T.vertices) (hv : v.val ∈ T.vertices) : D.graph.Reachable u v := by
+  by_cases h : u = v
+  · subst v
+    exact .rfl
+  · exact SimpleGraph.Adj.reachable (G := D.graph) ⟨h, T, hT, hu, hv⟩
 
-@[simp] theorem walkLength_append (w : G.Walk x y) (v : G.Walk y z) :
-    walkLength (w.append v) = walkLength w + walkLength v := by
-  simp [walkLength, SimpleGraph.Walk.edges_append]
+theorem reachable (u v : S) : D.graph.Reachable u v := by
+  let P (T : Triangle) := ∃ a : S, a.val ∈ T.vertices ∧ D.graph.Reachable u a
+  let unionOf (Q : Triangle → Prop) := ⋃ T ∈ D.triangles, ⋃ (_ : Q T), T.region
+  have closed (Q : Triangle → Prop) : IsClosed (unionOf Q) :=
+    isClosed_biUnion_finset fun T _ => isClosed_iUnion_of_finite fun _ => T.isClosed_region
+  have mem (Q : Triangle → Prop) (p : Pt) :
+      p ∈ unionOf Q ↔ ∃ T ∈ D.triangles, Q T ∧ p ∈ T.region := by
+    simp only [unionOf, Set.mem_iUnion, exists_prop]
+  let N (T : Triangle) := ¬P T
+  have covers : convexHull ℝ (S : Set Pt) ⊆ unionOf P ∪ unionOf N := by
+    intro p hp
+    obtain ⟨T, hT, ht⟩ := D.cover p hp
+    by_cases h : P T
+    · exact Or.inl ((mem P p).mpr ⟨T, hT, h, ht⟩)
+    · exact Or.inr ((mem N p).mpr ⟨T, hT, h, ht⟩)
+  obtain ⟨A, hA, hu⟩ := D.uses_sites u u.property
+  obtain ⟨B, hB, hv⟩ := D.uses_sites v v.property
+  by_contra h
+  have hB' : N B := by
+    rintro ⟨a, ha, hua⟩
+    exact h (hua.trans (D.reachable_of_triangle hB ha hv))
+  obtain ⟨p, _, hp, hn⟩ := isPreconnected_closed_iff.mp
+    (convex_convexHull ℝ (S : Set Pt)).isPreconnected _ _ (closed P) (closed N) covers
+    ⟨u, subset_convexHull ℝ _ u.property,
+      (mem P u).mpr ⟨A, hA, ⟨u, hu, .rfl⟩, A.vertex_mem_region hu⟩⟩
+    ⟨v, subset_convexHull ℝ _ v.property, (mem N v).mpr ⟨B, hB, hB', B.vertex_mem_region hv⟩⟩
+  obtain ⟨T, hT, ⟨a, ha, hua⟩, ht⟩ := (mem P p).mp hp
+  obtain ⟨U, hU, hnot, hu'⟩ := (mem N p).mp hn
+  have meet : (T.region ∩ U.region).Nonempty := ⟨p, ht, hu'⟩
+  rw [D.common_face T hT U hU, convexHull_nonempty_iff] at meet
+  obtain ⟨b, hb, hb'⟩ := meet
+  exact hnot ⟨⟨b, D.vertices_subset T hT hb⟩, hb', hua.trans (D.reachable_of_triangle hT ha hb)⟩
 
-@[simp] theorem walkLength_reverse (w : G.Walk x y) :
-    walkLength w.reverse = walkLength w := by
-  simp [walkLength, SimpleGraph.Walk.edges_reverse]
-
-theorem walkLength_bypass_le [DecidableEq S] (w : G.Walk x y) :
-    walkLength w.bypass ≤ walkLength w := by
-  apply (w.edges_bypass_sublist_edges.map edgeLength).sum_le_sum
-  intro a ha
-  obtain ⟨e, _, rfl⟩ := List.mem_map.mp ha
-  exact Sym2.inductionOn e fun a b => (dist_nonneg : 0 ≤ dist a b)
-
-end Walk
-
-def d_D (D : LegalDelaunay S) (x y : S) : ℝ :=
-  sInf (Set.range fun w : D.graph.Walk x y => walkLength w)
+end DelaunayTriangulation
 
 section Distance
 
-variable {D : LegalDelaunay S} {x y : S} {h : S → ℝ}
+variable {S : Finset Pt} (D : DelaunayTriangulation S) (u v z : S)
 
-theorem Admissible.le_walkLength (hh : Admissible D h) (w : D.graph.Walk x y) :
-    |h x - h y| ≤ walkLength w := by
-  induction w with
-  | nil => simp
-  | cons e _ ih => exact (abs_sub_le _ _ _).trans (add_le_add (hh e) ih)
+def d_D : ℝ := pathDist D.graph dist u v
 
-theorem Admissible.dist_right (D : LegalDelaunay S) (z : S) :
-    Admissible D (fun x => dist x z) :=
-  fun _ _ _ => abs_dist_sub_le _ _ _
+theorem exists_shortest_d_D : ∃ p : D.graph.Path u v, walkCost dist p.val = d_D D u v :=
+  exists_shortest_path dist (fun _ _ => dist_nonneg) (D.reachable u v)
 
-theorem d_D_le_walkLength (w : D.graph.Walk x y) : d_D D x y ≤ walkLength w := by
-  refine csInf_le ⟨dist x y, ?_⟩ ⟨w, rfl⟩
-  rintro _ ⟨v, rfl⟩
-  simpa [abs_of_nonneg dist_nonneg] using (Admissible.dist_right D y).le_walkLength v
+theorem d_D_le_walkCost (p : D.graph.Walk u v) : d_D D u v ≤ walkCost dist p :=
+  pathDist_le_walkCost dist (fun _ _ => dist_nonneg) p
 
-theorem exists_shortest_path (D : LegalDelaunay S) (x y : S) :
-    ∃ w : D.graph.Path x y, walkLength w.val = d_D D x y := by
-  classical
-  obtain ⟨v⟩ := D.preconnected x y
-  have : Nonempty (D.graph.Path x y) := ⟨v.toPath⟩
-  obtain ⟨w, hw⟩ := Finite.exists_min (fun p : D.graph.Path x y => walkLength p.val)
-  refine ⟨w, le_antisymm (le_csInf ⟨_, v, rfl⟩ ?_) (d_D_le_walkLength w.val)⟩
-  rintro _ ⟨u, rfl⟩
-  exact (hw u.toPath).trans (walkLength_bypass_le u)
+theorem label_le_d_D (f : S → ℝ) (h : ∀ a b, D.graph.Adj a b → f b - f a ≤ dist a b) :
+    f v - f u ≤ d_D D u v := by
+  obtain ⟨p, hp⟩ := exists_shortest_d_D D u v
+  rw [← hp]
+  exact label_le_walkCost dist f h p.val
 
-theorem Admissible.le_d_D (hh : Admissible D h) (x y : S) :
-    |h x - h y| ≤ d_D D x y := by
-  obtain ⟨w, hw⟩ := exists_shortest_path D x y
-  exact (hh.le_walkLength w.val).trans_eq hw
+theorem dist_le_d_D : dist u v ≤ d_D D u v := by
+  have h (a b : S) (_ : D.graph.Adj a b) : dist u b - dist u a ≤ dist a b :=
+    sub_le_iff_le_add'.mpr (dist_triangle u a b)
+  simpa using label_le_d_D D u v (dist u) h
 
-theorem dist_le_d_D (D : LegalDelaunay S) (x y : S) : dist x y ≤ d_D D x y := by
-  simpa [abs_of_nonneg dist_nonneg] using (Admissible.dist_right D y).le_d_D x y
+theorem d_D_nonneg : 0 ≤ d_D D u v := dist_nonneg.trans (dist_le_d_D D u v)
 
-theorem d_D_nonneg (D : LegalDelaunay S) (x y : S) : 0 ≤ d_D D x y :=
-  dist_nonneg.trans (dist_le_d_D D x y)
+theorem d_D_pos (hne : u ≠ v) : 0 < d_D D u v :=
+  (dist_pos.mpr hne).trans_le (dist_le_d_D D u v)
 
-@[simp] theorem d_D_self (D : LegalDelaunay S) (x : S) : d_D D x x = 0 :=
-  le_antisymm (d_D_le_walkLength (D := D) (.nil : D.graph.Walk x x)) (d_D_nonneg D x x)
+@[simp] theorem d_D_self : d_D D u u = 0 :=
+  le_antisymm (by simpa using d_D_le_walkCost D u u .nil) (d_D_nonneg D u u)
 
-theorem d_D_eq_dist_of_adj (hxy : D.graph.Adj x y) : d_D D x y = dist x y := by
-  refine le_antisymm ?_ (dist_le_d_D D x y)
-  simpa [SimpleGraph.Adj.toWalk] using d_D_le_walkLength hxy.toWalk
+theorem d_D_comm : d_D D u v = d_D D v u :=
+  pathDist_comm dist (fun _ _ => dist_nonneg) dist_comm (D.reachable u v)
 
-theorem d_D_comm (D : LegalDelaunay S) (x y : S) : d_D D x y = d_D D y x := by
-  have aux (a b : S) : d_D D a b ≤ d_D D b a := by
-    obtain ⟨w, hw⟩ := exists_shortest_path D b a
-    simpa [hw] using d_D_le_walkLength w.val.reverse
-  exact le_antisymm (aux x y) (aux y x)
+theorem d_D_triangle : d_D D u z ≤ d_D D u v + d_D D v z :=
+  pathDist_triangle dist (fun _ _ => dist_nonneg) (D.reachable u v) (D.reachable v z)
 
-theorem d_D_triangle (D : LegalDelaunay S) (x y z : S) :
-    d_D D x z ≤ d_D D x y + d_D D y z := by
-  obtain ⟨w, hw⟩ := exists_shortest_path D x y
-  obtain ⟨v, hv⟩ := exists_shortest_path D y z
-  simpa [hw, hv] using d_D_le_walkLength (w.val.append v.val)
-
-theorem admissible_d_D (D : LegalDelaunay S) (p : S) : Admissible D (d_D D p) := by
-  intro x y e
-  rw [← d_D_eq_dist_of_adj e, abs_sub_le_iff]
-  have h := d_D_triangle D p y x
-  rw [d_D_comm D y x] at h
-  constructor <;> linarith [d_D_triangle D p x y]
+theorem d_D_of_adj (h : D.graph.Adj u v) : d_D D u v = dist u v := by
+  refine le_antisymm ?_ (dist_le_d_D D u v)
+  simpa using d_D_le_walkCost D u v (.cons h .nil)
 
 end Distance
 
-def stretchSet (P : Finset Point → Prop) : Set ℝ :=
-  {r | ∃ (S : Finset Point) (D : LegalDelaunay S) (x y : S),
-    P S ∧ x ≠ y ∧ d_D D x y / dist x y = r}
+def stretchRatios : Set ℝ :=
+  {r | ∃ (S : Finset Pt) (D : DelaunayTriangulation S) (u v : S),
+    u ≠ v ∧ d_D D u v / dist u v = r}
 
-def C_D : ℝ := sSup (stretchSet fun _ => True)
-
-def C_D_gp : ℝ := sSup (stretchSet GeneralPosition)
-
-theorem stretchSet_gp_subset : stretchSet GeneralPosition ⊆ stretchSet (fun _ => True) := by
-  rintro r ⟨S, D, x, y, _, hxy, hr⟩
-  exact ⟨S, D, x, y, trivial, hxy, hr⟩
-
-theorem one_le_of_mem_stretchSet {P : Finset Point → Prop} {r : ℝ} (hr : r ∈ stretchSet P) :
-    1 ≤ r := by
-  obtain ⟨S, D, x, y, _, hxy, rfl⟩ := hr
-  rw [le_div_iff₀ (dist_pos.mpr hxy), one_mul]
-  exact dist_le_d_D D x y
-
-private theorem eq_or_eq_of_card_two (hc : S.card = 2) {x y : S} (hxy : x ≠ y) (z : S) :
-    z = x ∨ z = y := by
+theorem one_mem_stretchRatios : 1 ∈ stretchRatios := by
   classical
-  have h : ({x, y} : Finset S) = Finset.univ :=
-    Finset.eq_univ_of_card _ (by rw [Finset.card_pair hxy, Fintype.card_coe, hc])
-  have hz : z ∈ ({x, y} : Finset S) := h.symm ▸ Finset.mem_univ z
-  simpa using hz
+  let a : Pt := !₂[1, 0]
+  let b : Pt := !₂[0, 1]
+  let c : Pt := !₂[-1, 0]
+  have hab : a ≠ b := fun h => one_ne_zero (congrArg x h)
+  have hac : a ≠ c := by
+    intro h
+    have he : (1 : ℝ) = -1 := congrArg x h
+    exact (neg_one_lt_zero.trans zero_lt_one).ne' he
+  have hbc : b ≠ c := fun h => one_ne_zero (congrArg y h)
+  let O : Disk := ⟨0, 1, zero_lt_one⟩
+  have onCircle : (↑({a, b, c} : Finset Pt) : Set Pt) ⊆ O.circle := by
+    intro p hp
+    apply (O.power_eq_zero_iff p).mp
+    rw [Disk.power, dist_sq_coordinates]
+    simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl <;>
+      simp [O, a, b, c, x, y]
+  let T : Triangle := ⟨{a, b, c}, Finset.card_eq_three.mpr ⟨a, b, c, hab, hac, hbc, rfl⟩,
+    O, onCircle⟩
+  let u : T.vertices := ⟨a, by simp [T]⟩
+  let v : T.vertices := ⟨b, by simp [T]⟩
+  have hne : u ≠ v := fun h => hab (congrArg Subtype.val h)
+  let D := DelaunayTriangulation.single T
+  have hadj : D.graph.Adj u v := ⟨hne, T, Finset.mem_singleton_self _, u.property, v.property⟩
+  refine ⟨_, D, u, v, hne, ?_⟩
+  rw [d_D_of_adj D u v hadj, div_self (dist_pos.mpr hne).ne']
 
-theorem GeneralPosition.of_card_two (hc : S.card = 2) : GeneralPosition S := by
-  have h (x y z : S) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) : False :=
-    (eq_or_eq_of_card_two hc hxy z).elim hxz.symm hyz.symm
-  exact ⟨fun x y z hxy hxz hyz => (h x y z hxy hxz hyz).elim,
-    fun x y z _ hxy hxz _ hyz => (h x y z hxy hxz hyz).elim⟩
+def C_D : ℝ := sSup stretchRatios
 
-def LegalDelaunay.of_card_two (hc : S.card = 2) : LegalDelaunay S where
-  card_ge := hc.ge
-  graph := ⊤
-  clear := by
-    intro x y e
-    refine ⟨e.ne, fun z hz => ?_⟩
-    rcases eq_or_eq_of_card_two hc e.ne z with rfl | rfl
-    · exact hz.ne_left rfl
-    · exact hz.ne_right rfl
-  noncrossing := by
-    intro x y e u v f _ _ _
-    have hne := f.ne
-    rw [Sym2.eq_iff]
-    grind [eq_or_eq_of_card_two hc e.ne u, eq_or_eq_of_card_two hc e.ne v]
-  maximal := fun _ _ h _ => (SimpleGraph.top_adj _ _).mpr h.1
-  empty_circle := by
-    intro x y e
-    have hd := Sphere.isDiameter_ofDiameter (x : Point) (y : Point)
-    refine ⟨_, hd.left_mem, hd.right_mem, fun z => ?_⟩
-    rcases eq_or_eq_of_card_two hc e.ne z with rfl | rfl
-    · exact (mem_sphere.mp hd.left_mem).ge
-    · exact (mem_sphere.mp hd.right_mem).ge
+def DelaunayUpperBound (U : ℝ) : Prop :=
+  ∀ (S : Finset Pt) (D : DelaunayTriangulation S) (u v : S), d_D D u v ≤ U * dist u v
 
-theorem one_mem_stretchSet_gp : 1 ∈ stretchSet GeneralPosition := by
-  classical
-  obtain ⟨a, b, hab⟩ := exists_pair_ne Point
-  let S : Finset Point := {a, b}
-  have hc : S.card = 2 := Finset.card_pair hab
-  let x : S := ⟨a, by simp [S]⟩
-  let y : S := ⟨b, by simp [S]⟩
-  have hxy : x ≠ y := fun h => hab (congrArg Subtype.val h)
-  let D := LegalDelaunay.of_card_two hc
-  have e : D.graph.Adj x y := (SimpleGraph.top_adj _ _).mpr hxy
-  exact ⟨S, D, x, y, .of_card_two hc, hxy, by
-    rw [d_D_eq_dist_of_adj e, div_self (dist_pos.mpr hxy).ne']⟩
+def DelaunayWitnesses (U : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ (S : Finset Pt) (D : DelaunayTriangulation S) (u v : S),
+    u ≠ v ∧ U - ε < d_D D u v / dist u v
 
-theorem mem_upperBounds_stretchSet_iff {P : Finset Point → Prop} {U : ℝ} :
-    U ∈ upperBounds (stretchSet P) ↔
-      ∀ {S : Finset Point} (D : LegalDelaunay S), P S → ∀ x y : S, d_D D x y ≤ U * dist x y := by
+theorem delaunayUpperBound_iff {U : ℝ} :
+    DelaunayUpperBound U ↔ U ∈ upperBounds stretchRatios := by
   constructor
-  · intro h S D hS x y
-    by_cases hxy : x = y
-    · simp [hxy]
-    exact (div_le_iff₀ (dist_pos.mpr hxy)).mp (h ⟨S, D, x, y, hS, hxy, rfl⟩)
-  · rintro h _ ⟨S, D, x, y, hS, hxy, rfl⟩
-    exact (div_le_iff₀ (dist_pos.mpr hxy)).mpr (h D hS x y)
+  · rintro h _ ⟨S, D, u, v, hne, rfl⟩
+    exact (div_le_iff₀ (dist_pos.mpr hne)).mpr (h S D u v)
+  · intro h S D u v
+    by_cases he : u = v
+    · subst v
+      simp
+    · exact (div_le_iff₀ (dist_pos.mpr he)).mp (h ⟨S, D, u, v, he, rfl⟩)
 
-theorem C_D_le {U : ℝ}
-    (h : ∀ {S : Finset Point} (D : LegalDelaunay S) (x y : S), d_D D x y ≤ U * dist x y) :
-    C_D ≤ U :=
-  csSup_le ⟨1, stretchSet_gp_subset one_mem_stretchSet_gp⟩
-    (fun _ hr => (mem_upperBounds_stretchSet_iff.mpr (fun D _ => h D)) hr)
-
-theorem C_D_gp_le_C_D (hb : BddAbove (stretchSet fun _ => True)) : C_D_gp ≤ C_D :=
-  csSup_le_csSup hb ⟨1, one_mem_stretchSet_gp⟩ stretchSet_gp_subset
-
-theorem le_C_D_gp_of_witnesses {U : ℝ} (hb : BddAbove (stretchSet GeneralPosition))
-    (hw : ∀ ε : ℝ, 0 < ε → ∃ r ∈ stretchSet GeneralPosition, U - ε < r) :
-    U ≤ C_D_gp := by
-  apply le_of_forall_pos_lt_add
-  intro ε hε
-  obtain ⟨r, hr, hlt⟩ := hw ε hε
-  exact sub_lt_iff_lt_add.mp (hlt.trans_le (le_csSup hb hr))
+theorem C_D_eq_of_bounds {U : ℝ} (upper : DelaunayUpperBound U) (lower : DelaunayWitnesses U) :
+    C_D = U := by
+  have above (w : ℝ) (hw : w < U) : ∃ r ∈ stretchRatios, w < r := by
+    obtain ⟨S, D, u, v, hne, h⟩ := lower (U - w) (sub_pos.mpr hw)
+    exact ⟨_, ⟨S, D, u, v, hne, rfl⟩, by simpa using h⟩
+  obtain ⟨r, hr, _⟩ := above (U - 1) (sub_lt_self _ zero_lt_one)
+  exact csSup_eq_of_forall_le_of_forall_lt_exists_gt ⟨r, hr⟩
+    (fun _ h => delaunayUpperBound_iff.mp upper h) above
 
 end DelaunayDirect

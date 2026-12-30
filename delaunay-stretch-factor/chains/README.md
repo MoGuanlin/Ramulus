@@ -1,45 +1,29 @@
 # The exact stretch factor of planar Delaunay triangulations: proof through chains of disks
 
-The stretch factor of planar Delaunay triangulations is U\* = 1.5934986..., the first coordinate of the solution of a system of five equations. This folder contains a proof of this result.
+The worst-case stretch factor of planar Delaunay triangulations is $C = 1.59349860184618149762\ldots$, defined by a four-equation shooting system on a profile ODE. This folder contains a self-contained proof through chains of disks showing $C_D = C_D^{\mathrm{gp}} = C_D^{\mathrm{int,gp}} = C$, including general-position finite realizations with integer coordinates.
 
 | Part | Content |
 |---|---|
-| `proof_chains.pdf` | The proof. The exact value is Theorem 1.1 |
-| `lean/` | Theorem 1.1 in Lean 4, with numerical hypotheses |
-| `verification/` | The programs that prove these hypotheses and verify the numerical steps of `proof_chains.pdf`, with the files that they read |
+| [`proof_chains.pdf`](proof_chains.pdf) | 56-page standalone proof. The exact value and integer-coordinate realization are Theorem 1.1 |
+| [`lean/`](lean/README.md) | A Lean 4 formalization without `sorry`. It uses only the standard axioms `propext`, `Classical.choice` and `Quot.sound` |
+| [`verification/`](verification/README.md) | Interval-arithmetic and exact-arithmetic verification programs for Appendix A, Section 12, and the Lean certificate interfaces |
 
-## The Lean theorem
+## Running the numerical verifiers
 
-The theorem `DelaunayStretch.exact_delaunay_stretch` in `lean/DelaunayStretch/Main.lean` states that the stretch factor is U\* and lies between 1.59349860184618 and 1.59349860184619. Its 56 hypotheses are the propositions in the structures `ODERootData`, `LowerNumericCertificate` and `UpperNumericCertificate`. They describe the solution of the five equations and state numerical inequalities for it. Lean does not prove them. The program `verification/lean_hypotheses.py` proves all 56 as they are stated in Lean, with interval arithmetic. The Lean theorem and this program together prove Theorem 1.1.
+Requires Python 3.11 or later and `python-flint` (Arb ball arithmetic). The lower-bound and tolerance scripts use only the Python standard library.
 
-The file `lean/lean-toolchain` names the version of Lean. The following commands check the theorem. The second command downloads the compiled library Mathlib.
-
-```
-cd lean
-lake exe cache get
-lake build
-```
-
-The program reads the finite subdivisions in the hypotheses from the files in `lean/`. Where a derivative of f occurs in the hypotheses, it uses f′ = −F_x, which Lean proves in `SolvesAt.hasDerivAt_f`. In `poly_box_check` and `line_box_check`, where Lean leaves the choice of the numbers a and b open, it takes a = v and b = c.
-
-## The programs
-
-The programs need Python 3.11 or later, python-flint 0.8.0 and SymPy 1.12. Two of the stored results record the versions of these packages, so other versions can lead to a mismatch. The script `verify_all.sh` runs all 8 programs, which takes about two minutes. It prints one line for each program and stops at the first program that fails.
-
-```
-python3 -m pip install -r verification/requirements.txt
+```bash
+python3 -m pip install -r ../requirements.txt
 bash verify_all.sh
 ```
 
-| Program in `verification/` | What it verifies |
-|---|---|
-| `lean_hypotheses.py` | The hypotheses of the Lean theorem |
-| `equations/replay.py` | Sections 4.2 to 4.5 of `proof_chains.pdf` |
-| `equations/symbolic_checks.py` | Section 4.6 |
-| `chains/section05/certify_geometry.py --replay` | Section 5.2 |
-| `chains/section06/certify_terminal.py --replay` | Section 6.5 |
-| `chains/section06/symbolic_checks.py --replay` | Section 6.6 |
-| `chains/section07/certify.py` | Section 7.3 |
-| `chains/section12/certify.py` | Sections 12.3 to 12.6 |
+## Checking the Lean 4 theorem
 
-A program that passes all its tests prints a line that begins with `PASS`. Some of the tests are Python assertions, so do not run the programs with the option `-O`.
+The main theorem is `DelaunayChains.exact_delaunay_stretch` in `lean/DelaunayChains/Main.lean`.
+
+```bash
+cd lean
+lake exe cache get
+lake --log-level=error build
+python3 scripts/audit_lean.py --strict-final
+```

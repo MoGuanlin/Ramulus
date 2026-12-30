@@ -13,7 +13,7 @@ body:
       label: Component
       options:
         - Outer loop (qloop)
-        - Inner engine (engine/ramulus-v6)
+        - Inner engine (engine/ramulus)
         - Prompts / Topic pack
         - Packaging / Documentation / CI
     validations:

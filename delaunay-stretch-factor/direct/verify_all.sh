@@ -1,41 +1,42 @@
 #!/usr/bin/env bash
-set -u
-cd "$(dirname "${BASH_SOURCE[0]}")/verification" || exit 1
-PYTHON="${PYTHON:-python3}"
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MODE="${1:-all}"
 
-if ! "$PYTHON" -c 'import sys, flint, sympy; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
-  echo "The programs need Python 3.11 or later, python-flint 0.8.0 and SymPy 1.12. To install the packages, run:"
-  echo "  $PYTHON -m pip install -r verification/requirements.txt"
-  exit 1
-fi
+run_lean_certs() {
+  echo "[direct] Running lean_certificates/matching_root/verify.py..."
+  (cd "$ROOT/verification/lean_certificates/matching_root" && python3 -B verify.py)
 
-count=0
-total=10
+  echo "[direct] Running lean_certificates/profile_continuation/{profile,scalar,faces}.py..."
+  (cd "$ROOT/verification/lean_certificates/profile_continuation" && python3 -B profile.py && python3 -B scalar.py && python3 -B faces.py)
 
-run() {
-  local folder="$1" start="$SECONDS" output
-  shift
-  count=$((count + 1))
-  printf '%2d/%d  %-46s' "$count" "$total" "$folder/$1"
-  if output="$(cd "$folder" && "$PYTHON" -B "$@" 2>&1)" && grep -q '^PASS' <<< "$output"; then
-    printf 'PASS  %3d s\n' "$((SECONDS - start))"
-  else
-    printf 'FAIL\n%s\n' "$output"
-    exit 1
-  fi
+  echo "[direct] Running lean_certificates/strip_certification/strip.py..."
+  (cd "$ROOT/verification/lean_certificates/strip_certification" && python3 -B strip.py)
+
+  echo "[direct] Running lean_certificates/price_bridge/verify.py (C++17)..."
+  (cd "$ROOT/verification/lean_certificates/price_bridge" && python3 -B verify.py)
 }
 
-run . lean_hypotheses.py
+run_paper() {
+  echo "[direct] Running paper/verify.py (Section 8 & Table 4)..."
+  (cd "$ROOT/verification/paper" && python3 -I verify.py)
+}
 
-run equations replay.py
-run equations symbolic_checks.py
+case "$MODE" in
+  all)
+    run_lean_certs
+    run_paper
+    ;;
+  --lean-only)
+    run_lean_certs
+    ;;
+  --paper-only)
+    run_paper
+    ;;
+  *)
+    echo "Usage: bash verify_all.sh [all|--lean-only|--paper-only]" >&2
+    exit 2
+    ;;
+esac
 
-run direct section03/certify_window.py
-run direct section05/verify.py
-run direct section06/verify.py
-run direct section07/verify.py
-run direct section14/certify_continuation.py
-run direct section14/certify_support.py
-run direct section15/verify.py
-
-echo "All $total programs passed."
+echo "[direct] Selected numerical checks passed."

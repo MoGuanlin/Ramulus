@@ -1,6 +1,7 @@
-name = "delaunay_direct_stretch_lean"
+name = "delaunay_direct"
 version = "0.1.0"
 defaultTargets = ["DelaunayDirect"]
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true
@@ -12,11 +13,5 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.37.1"
 
-[[input_file]]
-name = "wallCapTree"
-path = "DelaunayDirect/NumericInterface/wall_cap_cover.tree"
-text = true
-
 [[lean_lib]]
 name = "DelaunayDirect"
-needs = ["wallCapTree"]

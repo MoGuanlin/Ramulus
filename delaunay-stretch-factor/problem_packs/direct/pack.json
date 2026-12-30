@@ -1,0 +1,71 @@
+{
+  "pack_id": "delaunay_direct",
+  "title": "Direct proof of the exact worst-case stretch factor of planar Delaunay triangulations",
+  "objective": "Let $C_D$ be the supremum of the stretch factors of all Delaunay triangulations of finite planar point sets (not all on one line), and $C_D^{\\mathrm{gp}}$ the supremum over finite point sets in general position. Determine their exact common value $C_D=C_D^{\\mathrm{gp}}$ directly on planar Delaunay triangulations, without passing through multi-disk chains or abstract circular-arc ladder models. Pursue both smaller direct upper bounds that hold for every Delaunay triangulation and larger direct lower bounds realized by explicit finite Delaunay triangulations (with general position required for exact closure).",
+  "closure_claim_key": "direct_exact_delaunay_stretch_resolution",
+  "closure_statements": [
+    {
+      "id": "exact_value",
+      "label": "Exact value of C_D = C_D^gp (direct proof)",
+      "summary": "Give a real number $C$, specified by explicit equations together with a certified rational enclosure, and independently checked direct proofs (without passing through multi-disk chains or circular-arc ladder models) of both statements, establishing $C_D=C_D^{\\mathrm{gp}}=C$. First, for every finite planar point set $S$ (not all on one line, including point sets with cocircular points), every Delaunay triangulation $\\mathcal D$ of $S$, and all $u,v\\in S$, $d_{\\mathcal D}(u,v)\\le C\\lVert u-v\\rVert$, proved directly on the triangulation. Second, for every $\\varepsilon>0$, there is an explicit finite planar point set $S$ in general position (no three on one line, no four on one circle) whose Delaunay triangulation has stretch factor greater than $C-\\varepsilon$, proved directly from finite planar geometry without sampling an abstract circular-arc disk chain. A point set that attains $C$ is not required."
+    }
+  ],
+  "baseline": [
+    {
+      "key": "mcd",
+      "summary": "The paper `references/baseline/mcd/mcd_2026_arxiv2609.07979.md` (Mo, Cheng and Ding) proves $C_D\\le 1.59485994$ via a reduction to multi-disk chains (Definition 2.1, Theorem 2.4). Because that proof passes through multi-disk chains, it is provided as the known non-direct upper-bound benchmark and background literature only; it does not set the direct-proof bound $U_D$, and its multi-disk chain reduction or transfer (Theorem 2.4) may not be used to claim a direct upper bound.",
+      "dir": "references/baseline/mcd"
+    },
+    {
+      "key": "xz11",
+      "summary": "The paper `references/baseline/xz11/xia_zhang_2011_cccg_paper57.md` (Xia and Zhang, CCCG 2011) gives a finite point set whose Delaunay triangulation has stretch factor at least $1.5932$ (Theorem 3), serving as the starting lower-bound benchmark.",
+      "dir": "references/baseline/xz11"
+    },
+    {
+      "key": "bose11",
+      "summary": "The paper `references/baseline/bose11/bose_et_al_2011_arxiv1006.0291v1.md` (Bose, Devroye, Löffler, Snoeyink and Verma, arXiv:1006.0291v1) gives finite point sets whose Delaunay triangulations have stretch factor at least $1.5810$ in convex position (Theorem 2) and $1.5846$ in general (Theorem 3), and cites the classical Keil-Gutwin upper bound $4\\sqrt{3}\\pi/9<2.42$.",
+      "dir": "references/baseline/bose11"
+    }
+  ],
+  "scope_rule": "Use the accepted baseline strictly within its hypotheses and prove any extension. All new upper-bound and lower-bound proofs must operate directly on finite planar Delaunay triangulations without passing through multi-disk chains or circular-arc ladder models; in particular, the multi-disk chain reduction and transfer of the MCD paper (Theorem 2.4) may not be used to claim a direct upper bound. Standard Delaunay geometry is freely permitted. An upper bound must hold for every Delaunay triangulation of every finite planar point set (not all on one line), including point sets with cocircular points. A lower bound must come from explicit finite Delaunay triangulations (with general position required for exact closure).",
+  "research_directions": [
+    {
+      "label": "UPPER",
+      "meaning": "Direct upper bounds on planar Delaunay triangulations"
+    },
+    {
+      "label": "LOWER",
+      "meaning": "Direct finite lower bounds (including general position)"
+    },
+    {
+      "label": "SHARED",
+      "meaning": "Analytic/geometric results serving both directions"
+    }
+  ],
+  "root_direction": "SHARED",
+  "bounds": [
+    {
+      "name": "L_D",
+      "better": "higher",
+      "initial": "1.5932",
+      "description": "Constant in a proved lower bound $C_D\\ge L_D$ realized by an explicit finite Delaunay triangulation (new advances must be direct finite planar constructions without sampling circular-arc disk chains).",
+      "initial_statement": "Xia and Zhang 2011, Theorem 3, give a finite point set whose Delaunay triangulation has stretch factor at least $1.5932$",
+      "initial_evidence": "references/baseline/xz11/xia_zhang_2011_cccg_paper57.md",
+      "kind": "lower",
+      "comparison": "fraction"
+    },
+    {
+      "name": "U_D",
+      "better": "lower",
+      "initial": "2.42",
+      "description": "Constant in a direct upper bound $d_{\\mathcal D}(u,v)\\le U_D\\lVert u-v\\rVert$ proved directly on finite planar Delaunay triangulations without multi-disk chain reductions.",
+      "initial_statement": "Classical direct upper-bound benchmark (Keil and Gutwin 1992, $4\\sqrt{3}\\pi/9 < 2.42$, cited in Bose et al. 2011; no direct upper bound is imported from the baseline, while MCD proves $1.59485994$ non-directly via multi-disk chains)",
+      "initial_evidence": "RESEARCH_PROMPT.md",
+      "kind": "upper",
+      "comparison": "fraction"
+    }
+  ],
+  "references_index": "references/README.md",
+  "context_dir": "references/context",
+  "known_implications": []
+}

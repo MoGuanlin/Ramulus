@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-set -u
-here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-for proof in chains direct; do
-  echo "== $proof"
-  bash "$here/$proof/verify_all.sh" || exit 1
-done
-echo "All programs of both proofs passed."
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+bash "$ROOT/chains/verify_all.sh"
+bash "$ROOT/direct/verify_all.sh"
+echo "All Delaunay stretch-factor numerical verification suites passed."

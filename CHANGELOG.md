@@ -2,6 +2,16 @@
 
 All notable changes to **Ramulux** are documented in this file.
 
+## [1.2.0] - 2026-12-31
+
+### Added
+- New proofs of the exact stretch factor of planar Delaunay triangulations, through chains of disks (56 pages) and directly on triangulations (50 pages), each with a Lean 4 formalization and verification programs.
+- The problem packs of the two campaigns.
+
+### Changed
+- The engine is in `engine/ramulus/`.
+- The two proofs described in version 1 of the paper are in `delaunay-stretch-factor/arxiv-v1/`.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added
@@ -20,8 +30,7 @@ All notable changes to **Ramulux** are documented in this file.
 
 ### Added
 - **Outer research loop (`qloop`)**: Parallel Survey → Screen → Sharpen question formulation, literature scouting, preliminary exploration, independent checker and second-stage auditor verification, four-judge rubric scoring with veto rules, blind human-review export/import, calibration, rescoring, and automated topic-pack preparation (`./qloop.sh topic`).
-- **Inner research-tree engine (`engine/ramulus-v6`)**: Standalone installable Python package (`ramulus` CLI) with read-only root orchestrator, role-gated MCP gateway, single-writer transactional engine, content-ledger and hash-chained audit logs, 510-rule protocol ledger (299 code/permission-enforced + 211 prompt rules), BM25 workspace search, read-only web dashboard (`ramulus dashboard`), and the bundled `three_dim_emst` reference problem pack.
-- **Topic pack (`topics/dt-llm`)**: Modular topic specification, domain map, and control questions, on the topic of Section 4 of the paper, with an empty template for calibration examples.
-- **Delaunay stretch factor supplementary package (`delaunay-stretch-factor/`)**: Complete PDFs and LaTeX sources for both proofs of $C_D = U_\ast = 1.5934986\ldots$ (`proof_chains.pdf`, 101 pp.; `proof_direct.pdf`, 115 pp.), campaign problem statements (`problem_chains.md`, `problem_earlier.md`, `problem_direct.md`), published references index (`references.md`), and 14 interval-arithmetic and exact-symbolic verification programs.
-- **Release `v1.0` download assets**: One-click downloads for `delaunay-stretch-factor.zip`, `proof_chains.pdf`, and `proof_direct.pdf`.
-- **Repository governance & CI**: Added paper figures (`assets/`), Paper-to-Repository and Paper-to-Code maps, `CITATION.cff`, `SECURITY.md`, `CONTRIBUTING.md`, structured issue templates, automated CI (`ci.yml`), and on-demand full proof verification (`verify-proofs-full.yml`).
+- **Inner research-tree engine (`engine/ramulus`)**: Standalone installable Python package (`ramulus` CLI) with read-only root orchestrator, role-gated MCP gateway, single-writer transactional engine, content-ledger and hash-chained audit logs, protocol rule ledger, BM25 workspace search, read-only web dashboard (`ramulus dashboard`), and the bundled `three_dim_emst` reference problem pack.
+- **Topic pack (`topics/dt-llm`)**: Modular topic specification, domain map, and control questions on the topic of Section 4 of the paper, with an empty template for calibration examples.
+- **Delaunay stretch factor supplementary package (`delaunay-stretch-factor/`)**: Proofs, verification programs, and documentation for the exact worst-case stretch factor of planar Delaunay triangulations.
+- **Repository governance & CI**: Paper figures (`assets/`), paper-to-code map, `CITATION.cff`, `SECURITY.md`, `CONTRIBUTING.md`, structured issue templates, automated CI (`ci.yml`), and on-demand full proof verification (`verify-proofs-full.yml`).

@@ -159,7 +159,7 @@
  "topic_dir": "topics/dt-llm",
  "inner": {
   "explore_with": "both",
-  "engine_dir": "engine/ramulus-v6",
+  "engine_dir": "engine/ramulus",
   "skip_types": [
    "E"
   ],

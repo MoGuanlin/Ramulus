@@ -34,7 +34,7 @@ AT_BUDGET = ("finish", "stop")
 INNER_LIMIT_KEYS = ("max_children", "max_open_nodes", "min_open_nodes")
 ENGINE_ROLES = ("root", "route_selector", "constructor", "checker", "problem_setup")
 INNER_DEFAULTS: Dict[str, Any] = {
-    "explore_with": "explorer", "engine_dir": "engine/ramulus-v6", "skip_types": ["E"], "probe_tasks": 15,
+    "explore_with": "explorer", "engine_dir": "engine/ramulus", "skip_types": ["E"], "probe_tasks": 15,
     "at_budget": "finish", "limits": {"max_children": 4, "max_open_nodes": 6, "min_open_nodes": 1},
     "parallel_probes": 2, "models": None, "efforts": None, "sandbox": None, "web_search": None,
     "child_network": None, "engine_mcp_required": True, "setup_redrafts": 1, "root_restarts": 3,

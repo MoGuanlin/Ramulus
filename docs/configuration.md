@@ -26,4 +26,4 @@ The roles are `proposer`, `scout`, `explorer`, `checker`, `judge`, `reviser` and
 
 ## A campaign without the question loop
 
-A campaign that you start with `ramulus new` does not read `config/loop.json`. Its models and limits are options of the command, for example `--model constructor=MODEL`, `--effort root=high`, `--max-children 4` and `--max-open-nodes 8`. The [usage guide](../engine/ramulus-v6/docs/USAGE.md) of the engine lists them.
+A campaign that you start with `ramulus new` does not read `config/loop.json`. Its models and limits are options of the command, for example `--model constructor=MODEL`, `--effort root=high`, `--max-children 4` and `--max-open-nodes 8`. The [usage guide](../engine/ramulus/docs/USAGE.md) of the engine lists them.

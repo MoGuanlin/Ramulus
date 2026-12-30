@@ -1,6 +1,6 @@
 {
- "name": "ramulus-v6",
- "version": "0.1.0+v6",
+ "name": "ramulus",
+ "version": "0.1.0",
  "files": 126,
- "tree_hash": "8e09bec05e79f2c67693936e21ad608897ccb6acd4c34062480f2e18f312d76c"
+ "tree_hash": "926937a00f7b86835594dd688d0aa572a2100685d7aa157ff08f5c18d6ce564c"
 }

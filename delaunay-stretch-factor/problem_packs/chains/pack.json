@@ -1,0 +1,71 @@
+{
+  "pack_id": "delaunay_chains",
+  "title": "Exact worst-case stretch factor of planar Delaunay triangulations",
+  "objective": "Let $C_D$ be the supremum of the stretch factors of all Delaunay triangulations of finite planar point sets (not all on one line), and $C_D^{\\mathrm{gp}}$ the supremum over finite point sets in general position. Determine their exact common value $C_D=C_D^{\\mathrm{gp}}$. Pursue both smaller upper bounds that hold for every Delaunay triangulation and larger lower bounds realized by finite Delaunay triangulations (with general position required for exact closure).",
+  "closure_claim_key": "exact_delaunay_stretch_factor_resolution",
+  "closure_statements": [
+    {
+      "id": "exact_value",
+      "label": "Exact value of C_D = C_D^gp",
+      "summary": "Give a real number $C$, specified by explicit equations together with a certified rational enclosure, and independently checked proofs of both statements, establishing $C_D=C_D^{\\mathrm{gp}}=C$. First, for every finite planar point set $S$ (not all on one line, including point sets with cocircular points), every Delaunay triangulation $\\mathcal D$ of $S$ and all $u,v\\in S$, $d_{\\mathcal D}(u,v)\\le C\\lVert u-v\\rVert$. Second, for every $\\varepsilon>0$ there is an explicit finite planar point set in general position (no three on one line, no four on one circle) whose Delaunay triangulation has stretch factor greater than $C-\\varepsilon$. A point set that attains $C$ is not required."
+    }
+  ],
+  "baseline": [
+    {
+      "key": "mcd",
+      "summary": "The paper `references/baseline/mcd/mcd_2026_arxiv2609.07979.md` (Mo, Cheng and Ding) proves $C_D\\le 1.59485994$. It contains the reduction to disk chains (Definition 2.1, Theorem 2.4), the potential criterion (Definition 3.7, Theorem 3.9) and its exactness for disk chains (Proposition 3.8). Use the results and proofs within their stated hypotheses.",
+      "dir": "references/baseline/mcd"
+    },
+    {
+      "key": "xz11",
+      "summary": "The paper `references/baseline/xz11/xia_zhang_2011_cccg_paper57.md` (Xia and Zhang, CCCG 2011) gives a finite point set whose Delaunay triangulation has stretch factor at least $1.5932$ (Theorem 3).",
+      "dir": "references/baseline/xz11"
+    },
+    {
+      "key": "bose11",
+      "summary": "The paper `references/baseline/bose11/bose_et_al_2011_arxiv1006.0291v1.md` (Bose, Devroye, Löffler, Snoeyink and Verma, arXiv:1006.0291v1) gives finite point sets whose Delaunay triangulations have stretch factor at least $1.5810$ in convex position (Theorem 2) and $1.5846$ in general (Theorem 3), and a theorem on random point sets (Theorem 4).",
+      "dir": "references/baseline/bose11"
+    }
+  ],
+  "scope_rule": "Use the accepted results and proofs directly within their hypotheses and prove any extension. An upper bound must hold for every Delaunay triangulation of every finite planar point set (not all on one line), including point sets with cocircular points. A lower bound must come from explicit finite Delaunay triangulations (with general position required for exact closure). A bound for chains is a bound for $C_D$ only through a proved transfer: Theorem 2.4 of the MCD paper transfers upper bounds from disk chains, and no accepted result transfers lower bounds.",
+  "research_directions": [
+    {
+      "label": "UPPER",
+      "meaning": "Upper bounds"
+    },
+    {
+      "label": "LOWER",
+      "meaning": "Lower bounds"
+    },
+    {
+      "label": "SHARED",
+      "meaning": "Results relevant to both bounds"
+    }
+  ],
+  "root_direction": "SHARED",
+  "bounds": [
+    {
+      "name": "L_D",
+      "better": "higher",
+      "initial": "1.5932",
+      "description": "Constant in a proved lower bound $C_D\\ge L_D$ realized by an explicit finite Delaunay triangulation.",
+      "initial_statement": "Xia and Zhang 2011, Theorem 3, give a finite point set whose Delaunay triangulation has stretch factor at least $1.5932$",
+      "initial_evidence": "references/baseline/xz11/xia_zhang_2011_cccg_paper57.md",
+      "kind": "lower",
+      "comparison": "fraction"
+    },
+    {
+      "name": "U_D",
+      "better": "lower",
+      "initial": "1.59485994",
+      "description": "Constant in a proved upper bound $d_{\\mathcal D}(u,v)\\le U_D\\lVert u-v\\rVert$ for every Delaunay triangulation of every finite planar point set.",
+      "initial_statement": "The MCD paper proves $d_{\\mathcal D}(u,v)\\le U_0\\lVert u-v\\rVert$ with $U_0=1.59485994$ for every Delaunay triangulation of every finite planar point set (Theorem 1 and Section 7)",
+      "initial_evidence": "references/baseline/mcd/mcd_2026_arxiv2609.07979.md",
+      "kind": "upper",
+      "comparison": "fraction"
+    }
+  ],
+  "references_index": "references/README.md",
+  "context_dir": "references/context",
+  "known_implications": []
+}

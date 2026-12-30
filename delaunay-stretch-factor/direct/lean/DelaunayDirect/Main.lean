@@ -1,47 +1,67 @@
-module
-
-public import DelaunayDirect.WeakPrice.Bridge.ExactPrice
-import Mathlib.Topology.Order.IsLUB
-
-@[expose] public section
+import DelaunayDirect.GPBridge
+import DelaunayDirect.LowerBridge
+import DelaunayDirect.MinimalFailure
+import DelaunayDirect.SaturatedTrials
+import DelaunayDirect.WordTransfer
+import DelaunayDirect.PriceBridge
 
 namespace DelaunayDirect
 
-open Geometry WeakPrice
-open Filter Topology
+open DirectModel
 
-variable (R : ODERootData) (C : InitialReading.InitialNumericCert)
-  (hL : DirectLowerNumericCert R) (hU : DirectUpperNumericCert R)
+structure DirectNumericCert where
+  M : MatchingRootBounds
+  P : ProfileBounds M
+  ivl : IntervalBounds M P
+  hCap : PreliminaryCap
+  hPrice : PriceBridge.PriceBridgeCert M P
+  hMatchAngles : StripConstruction.MatchAngleBounds M
+  hSumBounds : (StripConstruction.GroupProfile.ofMatch M).SumBounds
 
-include C hL in
-theorem direct_delaunay_lower_bound_gp : R.U_star ≤ C_D_gp :=
-  LowerGP.U_star_le_C_D_gp hL
-    (Repair.bddAbove_stretchSet (InitialReading.exists_weakReading_639_400 C) _)
+noncomputable def DirectNumericCert.ofChecks (M : MatchingRootBounds) (P : ProfileBounds M)
+    (hCap : PreliminaryCap) (hPrice : PriceBridge.PriceBridgeCert M P)
+    (hβx : M.beta_fam M.C_circ M.x_star ∈ Set.Ioo (5957 / 10000) (5959 / 10000))
+    (hβy : M.beta_fam M.C_circ M.y_star ∈ Set.Ioo (6882 / 10000) (6884 / 10000))
+    (hT : T_b (Real.pi - M.x_star - M.y_star) ∈ Set.Ioo (7121 / 10000) (7124 / 10000))
+    (hR : R_b (Real.pi - M.x_star - M.y_star) ∈ Set.Ioo (293 / 10000) (295 / 10000))
+    (hs : (StripConstruction.GroupProfile.ofMatch M).SumBounds) : DirectNumericCert where
+  M := M
+  P := P
+  ivl := {
+    r1_root := MediumAngles.r₁ M
+    hr1_bounds := by
+      have hr := (PriceBridge.crossingSigns_of_cert P hPrice.delayed).r₁_spec.1
+      norm_num [Set.mem_Ioo] at hr ⊢
+      exact hr
+    hF_gt_204 := by linarith only [Real.pi_gt_three, M.hr0_bounds.2] }
+  hCap := hCap
+  hPrice := hPrice
+  hMatchAngles := ⟨M.hbeta_r0_bounds, hβx, hβy, hT, hR⟩
+  hSumBounds := hs
 
-include C hU
+theorem direct_delaunay_upper_bound (cert : DirectNumericCert) :
+    DelaunayUpperBound cert.M.C_circ :=
+  WordTransfer.upper_bound_of_two_sign_price MinimalFailure.minimalFailureContract SaturatedTrials.saturationContract
+    (WordTransfer.transferContract.cap_U0 cert.hCap) cert.M.hC_lo cert.M.hC_hi
+    (PriceBridge.twoSignPrice cert.M cert.P cert.ivl cert.hPrice)
 
-theorem direct_delaunay_upper_bound : C_D ≤ R.U_star :=
-  Repair.C_D_le_U_star C (DirectLowerNumericCert.ofUpperTrace hU.trace) hU
+theorem direct_delaunay_lower_witnesses (cert : DirectNumericCert) :
+    DelaunayWitnesses cert.M.C_circ :=
+  (LowerBridge.coreLowerContract cert.M cert.hMatchAngles cert.hSumBounds).exists_core
 
-include hL
+theorem direct_delaunay_gp_witnesses (cert : DirectNumericCert) :
+    DelaunayGPWitnesses cert.M.C_circ :=
+  GPBridge.gpContract.witnesses_to_gp (direct_delaunay_lower_witnesses cert)
 
-theorem direct_delaunay_suprema : C_D = R.U_star ∧ C_D_gp = R.U_star := by
-  have hW := InitialReading.exists_weakReading_639_400 C
-  have hlo := direct_delaunay_lower_bound_gp R C hL
-  have hgp := C_D_gp_le_C_D (Repair.bddAbove_stretchSet hW _)
-  have hhi := direct_delaunay_upper_bound R C hU
-  exact ⟨le_antisymm hhi (hlo.trans hgp), le_antisymm (hgp.trans hhi) hlo⟩
+theorem direct_delaunay_rational_gp_witnesses (cert : DirectNumericCert) :
+    ∀ ε : ℝ, 0 < ε → ∃ (X : Finset Pt) (DX : DelaunayTriangulation X) (x y : X),
+      GeneralPosition X ∧ RationalSites X ∧ x ≠ y ∧
+      cert.M.C_circ - ε < d_D DX x y / dist x y :=
+  GPBridge.exists_rational_gp_witness (direct_delaunay_lower_witnesses cert)
 
-theorem exact_direct_delaunay_stretch :
-    C_D = R.U_star ∧ C_D_gp = R.U_star ∧
-    1.59349860184618 < C_D ∧ C_D < 1.59349860184619 ∧
-    C_D ∉ stretchSet (fun _ => True) ∧ C_D_gp ∉ stretchSet GeneralPosition ∧
-    ∀ {S : Finset Point} (D : LegalDelaunay S),
-      ∃ ε > 0, ∀ p q : S, p ≠ q → d_D D p q / dist p q ≤ R.U_star - ε := by
-  obtain ⟨hd, hgp⟩ := direct_delaunay_suprema R C hL hU
-  rw [hd, hgp]
-  exact ⟨rfl, rfl, R.price_bracket.1, R.price_bracket.2,
-    Repair.U_star_notMem_stretchSet C hL hU _, Repair.U_star_notMem_stretchSet C hL hU _,
-    fun D => Repair.exists_stretch_gap_U_star C hL hU D⟩
+theorem exact_direct_delaunay_stretch (cert : DirectNumericCert) :
+    C_D = cert.M.C_circ ∧ C_D_gp = cert.M.C_circ ∧ C_lo15 < C_D ∧ C_D < C_hi15 :=
+  WordTransfer.exact_stretch_of_bounds (direct_delaunay_upper_bound cert)
+    (direct_delaunay_gp_witnesses cert) cert.M.hC_lo cert.M.hC_hi
 
 end DelaunayDirect

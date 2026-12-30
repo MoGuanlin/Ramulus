@@ -25,11 +25,16 @@ jobs:
       - name: Install exact verification dependencies
         run: python3 -m pip install -r delaunay-stretch-factor/requirements.txt
 
-      - name: Verify the proof through chains of disks (8 programs)
+      - name: Audit Lean 4 sources for forbidden tokens
+        run: |
+          python3 delaunay-stretch-factor/chains/lean/scripts/audit_lean.py --no-build
+          python3 delaunay-stretch-factor/direct/lean/scripts/audit_lean.py --no-build
+
+      - name: Verify the proof through chains of disks
         run: bash delaunay-stretch-factor/chains/verify_all.sh
 
-      - name: Verify the direct proof (10 programs)
+      - name: Verify the direct proof (paper and Lean certificate suites)
         run: bash delaunay-stretch-factor/direct/verify_all.sh
 
-      - name: Ensure stored verification certificates remain byte-identical
+      - name: Ensure verification runs leave working tree clean
         run: git diff --exit-code delaunay-stretch-factor/

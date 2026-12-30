@@ -1,6 +1,7 @@
-name = "delaunay_exact_stretch_lean"
+name = "delaunay_chains"
 version = "0.1.0"
-defaultTargets = ["DelaunayStretch"]
+defaultTargets = ["DelaunayChains"]
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true
@@ -13,4 +14,4 @@ scope = "leanprover-community"
 rev = "v4.37.1"
 
 [[lean_lib]]
-name = "DelaunayStretch"
+name = "DelaunayChains"

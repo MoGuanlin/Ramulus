@@ -38,11 +38,11 @@
 <table align="center">
   <tr>
     <th align="left">证明归档</th>
-    <td><a href="https://github.com/MoGuanlin/ramulux/releases/download/v1.1/delaunay-stretch-factor.zip">Delaunay 精确伸展因子两套证明、Lean 4 形式化与验证脚本</a>，ZIP 12&nbsp;MB</td>
+    <td><a href="https://github.com/MoGuanlin/ramulux/releases/download/v1.2/delaunay-stretch-factor.zip">Delaunay 精确伸展因子两套证明、Lean 4 形式化与验证脚本</a>，ZIP 4.0&nbsp;MB</td>
   </tr>
   <tr>
     <th align="left">系统源码</th>
-    <td><a href="https://github.com/MoGuanlin/ramulux/releases/download/v1.1/ramulux-1.1.0.zip">枝索 v1.1 完整源码</a>，ZIP 0.7&nbsp;MB；论文见 <a href="https://arxiv.org/abs/2612.41435">arXiv:2612.41435</a></td>
+    <td><a href="https://github.com/MoGuanlin/ramulux/releases/download/v1.2/ramulux-1.2.0.zip">枝索 v1.2 完整源码</a>，ZIP 0.9&nbsp;MB；论文见 <a href="https://arxiv.org/abs/2612.41435">arXiv:2612.41435</a></td>
   </tr>
 </table>
 
@@ -62,10 +62,10 @@
 
 | 证明路线 | 特点 | 文档与机检 |
 |---|---|---|
-| **圆盘链法** | 延续 2011 年以来最优界的经典圆盘链框架 | [`proof_chains.pdf`](delaunay-stretch-factor/chains/proof_chains.pdf) 101 页，[Lean 4 与 8 个验证脚本](delaunay-stretch-factor/chains/README.md) |
-| **直接法** | 不依赖圆盘链，并证明不存在有限点集能达到该上确界 | [`proof_direct.pdf`](delaunay-stretch-factor/direct/proof_direct.pdf) 115 页，[Lean 4 与 10 个验证脚本](delaunay-stretch-factor/direct/README.md) |
+| **圆盘链法** | 延续经典圆盘链框架，并证明一般位置整点有限集同样可逼近精确值 | [`proof_chains.pdf`](delaunay-stretch-factor/chains/proof_chains.pdf) 56 页，[Lean 4 与区间验证程序](delaunay-stretch-factor/chains/README.md) |
+| **直接法** | 不依赖圆盘链，直接在平面三角剖分上完成上下界闭合 | [`proof_direct.pdf`](delaunay-stretch-factor/direct/proof_direct.pdf) 50 页，[Lean 4 与区间验证程序](delaunay-stretch-factor/direct/README.md) |
 
-**与直接调用同一大模型对比：** 无论通过 ChatGPT 网页端还是单智能体直接求解这两道题，底层模型均只能找到下界 `1.5934986…`，无法证明与之匹配的上界。
+**与直接调用同一大模型对比：** 论文里做过对照：把两道题直接交给同一个大模型，一种是用 ChatGPT 网页端，一种是用单智能体。四次作答都给出了下界的证明，没有一次证出与之匹配的上界。
 
 | 所证上界 | 圆盘链路线问题 | 直接法问题 |
 |---|---|---|
@@ -97,7 +97,7 @@
 
 ### 验证 Delaunay 证明
 
-只需 Python 3.11 及以上版本，无需 API 密钥，约四分钟即可跑完全部 18 个数值验证脚本。
+只需 Python 3.11 及以上版本与 `g++`（C++17），无需 API 密钥，四核机器约六分钟即可跑完全部数值验证脚本。
 
 ```bash
 git clone https://github.com/MoGuanlin/ramulux.git
@@ -119,20 +119,21 @@ chmod 600 config/secrets.env
 ./qloop.sh doctor --live
 
 ./qloop.sh plan --loops 1
-./qloop.sh run --name demo --loops 1 --explore-with explorer --max-usd 10
+./qloop.sh run --name demo --loops 1 --explore-with explorer --max-usd 60
+./qloop.sh expand --name demo --qid Q001
 ./qloop.sh expand --name demo --qid Q001 --approve --by alice --max-usd 200
 ```
 
 > [!IMPORTANT]
-> 智能体会执行 shell 命令并下载文件，且默认不设费用上限。请使用设有硬性消费上限的 `CODEX_API_KEY`，每次运行显式指定 `--max-usd`，并在容器或虚拟机中执行长程探索，详见 [SECURITY.md](SECURITY.md)。低成本试跑配置、自定义主题包与独立引擎命令见 [docs/question-loop.md](docs/question-loop.md) 与 [engine/ramulus-v6/docs/USAGE.md](engine/ramulus-v6/docs/USAGE.md)。
+> 智能体会执行 shell 命令并下载文件，且默认不设费用上限。请使用设有硬性消费上限的 `CODEX_API_KEY`，每次运行显式指定 `--max-usd`，并在容器或虚拟机中执行长程探索，详见 [SECURITY.md](SECURITY.md)。低成本试跑配置、自定义主题包与独立引擎命令见 [docs/question-loop.md](docs/question-loop.md) 与 [engine/ramulus/docs/USAGE.md](engine/ramulus/docs/USAGE.md)。
 
 ## 文档索引
 
 | 目录或文档 | 说明 |
 |---|---|
-| [`engine/ramulus-v6/`](engine/ramulus-v6/README.md) | 研究树核心引擎，见[使用指南](engine/ramulus-v6/docs/USAGE.md)、[系统架构](engine/ramulus-v6/docs/ARCHITECTURE.md)与[问题包说明](engine/ramulus-v6/problems/README.md) |
+| [`engine/ramulus/`](engine/ramulus/README.md) | 研究树核心引擎，见[使用指南](engine/ramulus/docs/USAGE.md)、[系统架构](engine/ramulus/docs/ARCHITECTURE.md)与[问题包说明](engine/ramulus/problems/README.md) |
 | [`qloop/`](qloop/) 与 [`topics/`](topics/README.md) | 出题循环与主题包，见[出题指南](docs/question-loop.md)与[配置说明](docs/configuration.md) |
-| [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md) | 两套完整证明 PDF、Lean 4 工程与 18 个验证脚本 |
+| [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md) | 两套完整证明 PDF、Lean 4 工程、数值验证脚本与初始问题包 |
 | [`docs/code-map.md`](docs/code-map.md) | 论文术语、代码命名与完整目录对照 |
 
 ## 引用与许可

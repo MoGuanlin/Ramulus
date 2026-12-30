@@ -1,0 +1,34 @@
+import DelaunayChains.Interfaces
+import DelaunayChains.IntegerCoordinates.QuadraticLifting
+import DelaunayChains.IntegerCoordinates.FanAngles
+import DelaunayChains.IntegerCoordinates.BoundarySubdivision
+import DelaunayChains.IntegerCoordinates.FaceCount
+import DelaunayChains.IntegerCoordinates.EdgeCount
+import DelaunayChains.IntegerCoordinates.CopyLabels
+import DelaunayChains.IntegerCoordinates.CopyDirections
+import DelaunayChains.IntegerCoordinates.HeightGap
+import DelaunayChains.IntegerCoordinates.CopyVelocities
+import DelaunayChains.IntegerCoordinates.RoundedCopies
+import DelaunayChains.IntegerCoordinates.RoundedGeneralPosition
+import DelaunayChains.IntegerCoordinates.ScaledInterpolants
+import DelaunayChains.IntegerCoordinates.StrictFaces
+import DelaunayChains.IntegerCoordinates.SideExposure
+import DelaunayChains.IntegerCoordinates.ScaleChoice
+import DelaunayChains.IntegerCoordinates.FiberConnectivity
+import DelaunayChains.IntegerCoordinates.ExteriorFaces
+import DelaunayChains.IntegerCoordinates.OrientedEdges
+import DelaunayChains.IntegerCoordinates.FaceCycles
+import DelaunayChains.IntegerCoordinates.VertexCycles
+import DelaunayChains.IntegerCoordinates.EdgePermutations
+import DelaunayChains.IntegerCoordinates.RotationReduction
+import DelaunayChains.IntegerCoordinates.ExactQuotient
+import DelaunayChains.IntegerCoordinates.RationalApproximation
+import DelaunayChains.IntegerCoordinates.StretchSuprema
+
+namespace DelaunayChains.IntegerCoordinates
+
+theorem integerCoordinatesContract : Interfaces.IntegerCoordinatesContract where
+  approx_pair := fun _ D => approx_pair D
+  witnesses_to_intGP := witnesses_to_intGP
+
+end DelaunayChains.IntegerCoordinates

@@ -61,7 +61,7 @@ Requirements stated in `brief.md` become binding constraints in `Fit`, and `Fit`
 
 ## The Map Is Advisory
 
-Because any initial area map can be incomplete or mistaken, four safeguards prevent it from locking the loop onto a narrow track:
+Four safeguards prevent the area map from locking the loop onto a narrow track:
 
 - Proposers are explicitly instructed that `domain.md` is advisory: when their own literature survey disagrees with the map, they follow their survey and submit `map_notes`.
 - Every `loop.free_every`-th loop (default: every 4th loop) is a free loop that receives only `brief.md` and `topic.md`, without `domain.md`, focus areas, or angles.

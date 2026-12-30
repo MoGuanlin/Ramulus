@@ -38,11 +38,11 @@
 <table align="center">
   <tr>
     <th align="left">Proofs</th>
-    <td><a href="https://github.com/MoGuanlin/ramulux/releases/download/v1.1/delaunay-stretch-factor.zip">Two proofs of the exact Delaunay stretch factor, Lean 4 formalizations, and verification scripts</a>, ZIP 12&nbsp;MB</td>
+    <td><a href="https://github.com/MoGuanlin/ramulux/releases/download/v1.2/delaunay-stretch-factor.zip">Two proofs of the exact Delaunay stretch factor, Lean 4 formalizations, and verification scripts</a>, ZIP 4.0&nbsp;MB</td>
   </tr>
   <tr>
     <th align="left">System</th>
-    <td><a href="https://github.com/MoGuanlin/ramulux/releases/download/v1.1/ramulux-1.1.0.zip">Ramulux v1.1 source code</a>, ZIP 0.7&nbsp;MB; paper on <a href="https://arxiv.org/abs/2612.41435">arXiv:2612.41435</a></td>
+    <td><a href="https://github.com/MoGuanlin/ramulux/releases/download/v1.2/ramulux-1.2.0.zip">Ramulux v1.2 source code</a>, ZIP 0.9&nbsp;MB; paper on <a href="https://arxiv.org/abs/2612.41435">arXiv:2612.41435</a></td>
   </tr>
 </table>
 
@@ -50,7 +50,7 @@
 
 ## Headline result
 
-For nearly four decades, the worst-case stretch factor of planar Delaunay triangulations was bounded only between `1.5932` and `1.5949`. Ramulux produced **two independent proofs** establishing the exact value **1.5934986…**[^1], both formalized in **Lean 4** and machine-checked with interval and exact arithmetic.
+The worst-case stretch factor of planar Delaunay triangulations had been an open problem for nearly four decades, and the best known bounds were `1.5932` and `1.5949`. Ramulux produced **two independent proofs** establishing the exact value **1.5934986…**[^1], both formalized in **Lean 4** and machine-checked with interval and exact arithmetic.
 
 <p align="center">
   <picture>
@@ -62,10 +62,10 @@ For nearly four decades, the worst-case stretch factor of planar Delaunay triang
 
 | Approach | Highlights | Proofs and verification |
 |---|---|---|
-| **Chains of disks** | Follows the disk-chain framework behind the best bounds since 2011 | [`proof_chains.pdf`](delaunay-stretch-factor/chains/proof_chains.pdf), 101 pp. — [Lean 4 and 8 scripts](delaunay-stretch-factor/chains/README.md) |
-| **Direct** | Works directly on triangulations and proves no finite point set attains the supremum | [`proof_direct.pdf`](delaunay-stretch-factor/direct/proof_direct.pdf), 115 pp. — [Lean 4 and 10 scripts](delaunay-stretch-factor/direct/README.md) |
+| **Chains of disks** | Follows the disk-chain framework and proves general-position realization with integer coordinates | [`proof_chains.pdf`](delaunay-stretch-factor/chains/proof_chains.pdf), 56 pp. — [Lean 4 and interval verifiers](delaunay-stretch-factor/chains/README.md) |
+| **Direct** | Works directly on planar triangulations without chains of disks | [`proof_direct.pdf`](delaunay-stretch-factor/direct/proof_direct.pdf), 50 pp. — [Lean 4 and interval verifiers](delaunay-stretch-factor/direct/README.md) |
 
-**Comparison with the same model alone:** Given the same two problems directly in ChatGPT or as a single agent, the underlying language model found the lower bound `1.5934986…` in all four runs but failed to prove the matching upper bound.
+**Comparison with the same model alone:** In the comparison reported in the paper, the same language model was given the two problems directly in ChatGPT or as a single agent. All four answers reported a proof of the lower bound, and none proved the matching upper bound.
 
 | Upper bound proved | Chains-of-disks problem | Direct-proof problem |
 |---|---|---|
@@ -97,7 +97,7 @@ Paper terms and code locations are mapped in [docs/code-map.md](docs/code-map.md
 
 ### Verify the Delaunay proofs
 
-Requires Python 3.11 or later and no API key. All 18 verification scripts finish in about four minutes.
+Requires Python 3.11 or later, `g++` (C++17), and no API key. Both numerical verification suites finish in about six minutes on a 4-core machine.
 
 ```bash
 git clone https://github.com/MoGuanlin/ramulux.git
@@ -119,20 +119,21 @@ chmod 600 config/secrets.env
 ./qloop.sh doctor --live
 
 ./qloop.sh plan --loops 1
-./qloop.sh run --name demo --loops 1 --explore-with explorer --max-usd 10
+./qloop.sh run --name demo --loops 1 --explore-with explorer --max-usd 60
+./qloop.sh expand --name demo --qid Q001
 ./qloop.sh expand --name demo --qid Q001 --approve --by alice --max-usd 200
 ```
 
 > [!IMPORTANT]
-> Agents execute shell commands and download files, and no spending limit is set by default. Use a `CODEX_API_KEY` with a hard spend cap, pass `--max-usd` on every run, and isolate long campaigns in a container or virtual machine; see [SECURITY.md](SECURITY.md). Low-cost smoke runs, custom topic packs, and standalone engine commands are covered in [docs/question-loop.md](docs/question-loop.md) and [engine/ramulus-v6/docs/USAGE.md](engine/ramulus-v6/docs/USAGE.md).
+> Agents execute shell commands and download files, and no spending limit is set by default. Use a `CODEX_API_KEY` with a hard spend cap, pass `--max-usd` on every run, and isolate long campaigns in a container or virtual machine; see [SECURITY.md](SECURITY.md). Low-cost smoke runs, custom topic packs, and standalone engine commands are covered in [docs/question-loop.md](docs/question-loop.md) and [engine/ramulus/docs/USAGE.md](engine/ramulus/docs/USAGE.md).
 
 ## Documentation
 
 | Path | Description |
 |---|---|
-| [`engine/ramulus-v6/`](engine/ramulus-v6/README.md) | Research-tree engine: [usage guide](engine/ramulus-v6/docs/USAGE.md), [architecture](engine/ramulus-v6/docs/ARCHITECTURE.md), and [problem packs](engine/ramulus-v6/problems/README.md) |
+| [`engine/ramulus/`](engine/ramulus/README.md) | Research-tree engine: [usage guide](engine/ramulus/docs/USAGE.md), [architecture](engine/ramulus/docs/ARCHITECTURE.md), and [problem packs](engine/ramulus/problems/README.md) |
 | [`qloop/`](qloop/) and [`topics/`](topics/README.md) | Question loop and topic packs: [question-loop guide](docs/question-loop.md) and [configuration](docs/configuration.md) |
-| [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md) | Both proof PDFs, Lean 4 formalizations, and 18 verification scripts |
+| [`delaunay-stretch-factor/`](delaunay-stretch-factor/README.md) | Both proof PDFs, Lean 4 formalizations, verification scripts, and problem packs |
 | [`docs/code-map.md`](docs/code-map.md) | Mapping from paper terminology to code and repository layout |
 
 ## Citation and license

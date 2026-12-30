@@ -91,6 +91,6 @@
    "inputRev": "v4.37.0",
    "inherited": true,
    "configFile": "lakefile.toml"}],
- "name": "delaunay_direct_stretch_lean",
+ "name": "delaunay_exact_stretch_lean",
  "lakeDir": ".lake",
  "fixedToolchain": false}

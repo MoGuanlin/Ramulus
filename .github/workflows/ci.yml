@@ -33,10 +33,10 @@ jobs:
           bash -n qloop.sh
 
       - name: Byte-compile all Python modules
-        run: python3 -m compileall -q qloop engine/ramulus-v6
+        run: python3 -m compileall -q qloop engine/ramulus
 
       - name: Install vendored inner engine (editable)
-        run: python3 -m pip install -e engine/ramulus-v6
+        run: python3 -m pip install -e engine/ramulus
 
       - name: Smoke-test outer-loop CLI (offline)
         run: |
@@ -49,10 +49,14 @@ jobs:
           ramulus --help > /dev/null
           ramulus --version
           ramulus rules
-          ramulus render --pack engine/ramulus-v6/problems/three_dim_emst --out "$RUNNER_TEMP/ramulus-render-check"
-          test -f "$RUNNER_TEMP/ramulus-render-check/RESEARCH_PROMPT.md"
+          ramulus render --pack engine/ramulus/problems/three_dim_emst --out "$RUNNER_TEMP/ramulus-render-emst"
+          test -f "$RUNNER_TEMP/ramulus-render-emst/RESEARCH_PROMPT.md"
+          ramulus render --pack delaunay-stretch-factor/problem_packs/chains --out "$RUNNER_TEMP/ramulus-render-chains"
+          test -f "$RUNNER_TEMP/ramulus-render-chains/RESEARCH_PROMPT.md"
+          ramulus render --pack delaunay-stretch-factor/problem_packs/direct --out "$RUNNER_TEMP/ramulus-render-direct"
+          test -f "$RUNNER_TEMP/ramulus-render-direct/RESEARCH_PROMPT.md"
 
-      - name: Verify ENGINE.json hash, 510-rule coverage, config paths, and Markdown links
+      - name: Verify ENGINE.json hash, 513-rule coverage, config paths, and Markdown links
         run: |
           python3 - <<'PY'
           import json
@@ -62,7 +66,7 @@ jobs:
           from qloop.inner import engine_version, tree_hash
 
           engine_meta = json.loads(Path("engine/ENGINE.json").read_text(encoding="utf-8"))
-          engine_dir = Path("engine/ramulus-v6")
+          engine_dir = Path("engine/ramulus")
           actual_hash = tree_hash(engine_dir)
           assert actual_hash == engine_meta["tree_hash"], (
               f"ENGINE.json tree_hash mismatch: expected {engine_meta['tree_hash']}, got {actual_hash}"
@@ -74,21 +78,21 @@ jobs:
 
           out = subprocess.check_output(["ramulus", "rules", "--json"], text=True)
           cov = json.loads(out)
-          assert cov["rules"] == 510, f"Expected 510 rules, got {cov['rules']}"
-          assert cov["by_tier"] == {"code": 264, "permission": 35, "prompt": 211}, (
+          assert cov["rules"] == 513, f"Expected 513 rules, got {cov['rules']}"
+          assert cov["by_tier"] == {"code": 264, "permission": 35, "prompt": 214}, (
               f"Unexpected tier breakdown: {cov['by_tier']}"
           )
           assert cov["unenforced_code_or_permission"] == [], (
               f"Unenforced code/permission rules: {cov['unenforced_code_or_permission']}"
           )
-          print("PASS rules.json coverage (510 rules: 264 code, 35 permission, 211 prompt; 0 unenforced)")
+          print("PASS rules.json coverage (513 rules: 264 code, 35 permission, 214 prompt; 0 unenforced)")
 
           cfg = json.loads(Path("config/loop.json").read_text(encoding="utf-8"))
           for key in ("prompts_dir", "topic_dir"):
               p = Path(cfg[key])
               assert p.is_dir(), f"Missing configured directory {key}: {p}"
           assert Path(cfg["inner"]["engine_dir"]).is_dir(), "Missing inner.engine_dir"
-          pack = json.loads(Path("engine/ramulus-v6/problems/three_dim_emst/pack.json").read_text(encoding="utf-8"))
+          pack = json.loads(Path("engine/ramulus/problems/three_dim_emst/pack.json").read_text(encoding="utf-8"))
           assert pack["pack_id"] == "three_dim_emst"
           print("PASS config/loop.json and bundled problem pack checks")
 
@@ -101,10 +105,22 @@ jobs:
               Path("SECURITY.md"),
               Path("CONTRIBUTING.md"),
               Path("CHANGELOG.md"),
+              Path("docs/code-map.md"),
+              Path("docs/configuration.md"),
+              Path("docs/question-loop.md"),
               Path("delaunay-stretch-factor/README.md"),
               Path("delaunay-stretch-factor/chains/README.md"),
+              Path("delaunay-stretch-factor/chains/lean/README.md"),
+              Path("delaunay-stretch-factor/chains/verification/README.md"),
               Path("delaunay-stretch-factor/direct/README.md"),
-              Path("engine/ramulus-v6/README.md"),
+              Path("delaunay-stretch-factor/direct/lean/README.md"),
+              Path("delaunay-stretch-factor/direct/verification/README.md"),
+              Path("delaunay-stretch-factor/direct/verification/paper/README.md"),
+              Path("delaunay-stretch-factor/direct/verification/lean_certificates/README.md"),
+              Path("delaunay-stretch-factor/problem_packs/README.md"),
+              Path("delaunay-stretch-factor/problem_packs/references.md"),
+              Path("delaunay-stretch-factor/arxiv-v1/README.md"),
+              Path("engine/ramulus/README.md"),
           ]
           broken = []
           for doc in docs:
@@ -123,7 +139,7 @@ jobs:
           PY
 
   proof-verification-fast:
-    name: Proof Checksums & Fast Exact Verifiers (Python 3.12)
+    name: Lean Static Audit & Fast Proof Verifiers (Python 3.12)
     runs-on: ubuntu-latest
 
     steps:
@@ -140,65 +156,17 @@ jobs:
       - name: Install verification dependencies
         run: python3 -m pip install -r delaunay-stretch-factor/requirements.txt
 
-      - name: Verify embedded SHA-256 certificate checksums
+      - name: Audit Lean 4 sources for forbidden tokens
         run: |
-          python3 - <<'PY'
-          import hashlib
-          import json
-          from pathlib import Path
+          python3 delaunay-stretch-factor/chains/lean/scripts/audit_lean.py --no-build
+          python3 delaunay-stretch-factor/direct/lean/scripts/audit_lean.py --no-build
 
-          base = Path("delaunay-stretch-factor")
-          equations_links = [
-              ("equations/results/coupled_contact_256.json", ("sources", "certify_coupled_contact.py"), "equations/certify_coupled_contact.py"),
-              ("equations/results/coupled_contact_256.json", ("sources", "coupled_contact_inputs.json"), "equations/results/coupled_contact_inputs.json"),
-              ("equations/results/price_branch_256.json", ("source_root_sha256",), "equations/results/coupled_contact_256.json"),
-              ("equations/results/price_branch_256.json", ("source_sha256",), "equations/certify_price_branch.py"),
-              ("equations/results/symbolic_checks.json", ("source_sha256",), "equations/symbolic_checks.py"),
-              ("equations/results/uniform_cap_256.json", ("ode", "matching_certificate_sha256"), "equations/results/price_branch_256.json"),
-              ("equations/results/uniform_cap_256.json", ("sources", "certify_core_cap.py"), "equations/certify_core_cap.py"),
-              ("equations/results/uniform_cap_256.json", ("sources", "uniform_core.py"), "equations/uniform_core.py"),
-              ("equations/results/uniform_cap_256.json", ("sources", "sharp_core_interval.py"), "equations/sharp_core_interval.py"),
-              ("equations/results/uniform_cap_256.json", ("sources", "certify_coupled_contact.py"), "equations/certify_coupled_contact.py"),
-              ("equations/results/uniform_cap_256.json", ("sources", "certify_price_branch.py"), "equations/certify_price_branch.py"),
-              ("equations/results/uniform_support_256.json", ("price_branch_sha256",), "equations/results/price_branch_256.json"),
-              ("equations/results/uniform_support_256.json", ("sources", "uniform_core.py"), "equations/uniform_core.py"),
-              ("equations/results/uniform_support_256.json", ("sources", "certify_coupled_contact.py"), "equations/certify_coupled_contact.py"),
-              ("equations/results/uniform_support_256.json", ("sources", "sharp_core_interval.py"), "equations/sharp_core_interval.py"),
-          ]
-          chains_links = [
-              ("chains/section05/results/geometry_256.json", ("source_hashes", "interval_flow.py"), "chains/section05/interval_flow.py"),
-              ("chains/section05/results/geometry_256.json", ("source_hashes", "certify_geometry.py"), "chains/section05/certify_geometry.py"),
-              ("chains/section06/results/symbolic_checks.json", ("script_sha256",), "chains/section06/symbolic_checks.py"),
-              ("chains/section06/results/terminal_256.json", ("source_sha256",), "chains/section05/results/geometry_256.json"),
-              ("chains/section06/results/terminal_256.json", ("script_sha256",), "chains/section06/certify_terminal.py"),
-              ("chains/section12/certificate.json", ("source",), "chains/section12/certify.py"),
-          ]
-          expected_links = [("chains", link) for link in equations_links + chains_links]
-          expected_links += [("direct", link) for link in equations_links]
-
-          for proof, (cert_rel, keys, target_rel) in expected_links:
-              root = base / proof / "verification"
-              obj = json.loads((root / cert_rel).read_text(encoding="utf-8"))
-              for k in keys:
-                  obj = obj[k]
-              actual = hashlib.sha256((root / target_rel).read_bytes()).hexdigest()
-              assert obj == actual, f"SHA-256 mismatch in {proof}: {cert_rel} -> {target_rel}: expected {obj}, got {actual}"
-
-          for name in sorted(p.relative_to(base / "chains/verification/equations") for p in (base / "chains/verification/equations").rglob("*") if p.is_file()):
-              a = (base / "chains/verification/equations" / name).read_bytes()
-              b = (base / "direct/verification/equations" / name).read_bytes()
-              assert a == b, f"The two copies of equations/{name} differ"
-
-          print(f"PASS all {len(expected_links)} embedded SHA-256 certificate checksums")
-          PY
-
-      - name: Run fast symbolic and exact-rational proof verifiers
+      - name: Run fast numerical proof verifiers
         run: |
-          (cd delaunay-stretch-factor/chains/verification/equations && python3 -B symbolic_checks.py)
-          (cd delaunay-stretch-factor/chains/verification/chains && python3 -B section06/symbolic_checks.py --replay)
-          (cd delaunay-stretch-factor/direct/verification/direct && python3 -B section05/verify.py)
-          (cd delaunay-stretch-factor/direct/verification/direct && python3 -B section06/verify.py)
-          (cd delaunay-stretch-factor/direct/verification/direct && python3 -B section07/verify.py)
+          (cd delaunay-stretch-factor/chains/verification/lower_bound && python3 -B verify.py)
+          (cd delaunay-stretch-factor/chains/verification/integer_tolerance && python3 -B tolerance.py 1/1000 --threshold-only)
+          (cd delaunay-stretch-factor/direct/verification/lean_certificates/matching_root && python3 -B verify.py)
+          (cd delaunay-stretch-factor/direct/verification/lean_certificates/strip_certification && python3 -B strip.py)
 
-      - name: Ensure stored certificates remain unchanged
+      - name: Ensure verification runs leave working tree clean
         run: git diff --exit-code delaunay-stretch-factor/

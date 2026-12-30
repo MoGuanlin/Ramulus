@@ -2,12 +2,12 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in **Ramulux** (such as sandbox escape, unintended credential exposure, command injection, or protocol-enforcement bypass in `qloop` or `engine/ramulus-v6`), please report it responsibly rather than opening a public issue:
+If you discover a security vulnerability in **Ramulux** (such as sandbox escape, unintended credential exposure, command injection, or protocol-enforcement bypass in `qloop` or `engine/ramulus`), please report it responsibly rather than opening a public issue:
 
 - **Preferred:** Use GitHub's [Private Vulnerability Reporting](https://github.com/MoGuanlin/ramulux/security/advisories/new) on this repository.
 - **Email:** Contact the authors at `moguanlin@mail.ustc.edu.cn` or `huding@ustc.edu.cn` with `[Ramulux Security]` in the subject line.
 
-Please include the affected component (`qloop` or `engine/ramulus-v6`), OS and Codex CLI version, reproduction steps, and potential impact. We will acknowledge receipt and coordinate disclosure as quickly as possible.
+Please include the affected component (`qloop` or `engine/ramulus`), OS and Codex CLI version, reproduction steps, and potential impact. We will acknowledge receipt and coordinate disclosure as quickly as possible.
 
 ## Operational Security Guidance
 
@@ -16,7 +16,7 @@ Ramulux orchestrates autonomous coding agents (`codex`) that execute shell comma
 1. **Use an isolated container or VM.** Run long research campaigns inside a dedicated Linux container or VM that does **not** mount personal SSH keys, cloud credentials, browser profiles, or unrelated repositories.
 2. **Use a spend-limited API key.**
    - Store `CODEX_API_KEY` in `config/secrets.env` with `chmod 600 config/secrets.env` (this file is git-ignored).
-   - When the inner engine (`engine/ramulus-v6`) is enabled (default: `inner.explore_with: "both"`), child processes read `CODEX_API_KEY` from `config/secrets.env`, and agent commands that can access that path may also read it. Always provision a dedicated key with a strict [API spend limit](https://developers.openai.com/api/docs/guides/spend-limits).
+   - When the inner engine (`engine/ramulus`) is enabled (default: `inner.explore_with: "both"`), child processes read `CODEX_API_KEY` from `config/secrets.env`, and agent commands that can access that path may also read it. Always provision a dedicated key with a strict [API spend limit](https://developers.openai.com/api/docs/guides/spend-limits).
    - If you run only the outer explorer (`--explore-with explorer`), you can export `CODEX_API_KEY` in the environment instead of writing `config/secrets.env` (note `hide_api_key_from_commands: true` in `config/loop.json`).
 3. **Keep sandboxing enabled.**
    - Keep `sandbox_mode: "workspace-write"` (the default) whenever Linux user namespaces are available.
